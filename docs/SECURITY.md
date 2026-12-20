@@ -4,7 +4,9 @@ AI Accountant is a synthetic-data demonstration, not a certified accounting plat
 
 ## Data protection
 
-Use synthetic invoices and financial records only. Never commit real financial documents, personal information, payment credentials, API keys, tokens, or `.env` files. Keep `.env.example` limited to placeholders. Minimize data sent to model providers and document retention/deletion behavior when storage is implemented.
+Use synthetic invoices and financial records only. Never commit real financial documents, personal information, payment credentials, API keys, tokens, or `.env` files. Keep `.env.example` limited to placeholders. Minimize data sent to model providers and document retention/deletion behavior.
+
+Uploaded PDFs are limited to 10 MB, checked for a PDF header and end marker, and stored under server-generated names in a directory excluded from Git. These checks do not prove that a file is harmless, so later processing must treat it as untrusted. Only the owner can list or download a document, and downloads are sent as attachments. Files are not encrypted by the application. They are kept until removed manually: there is no deletion endpoint or automatic expiry yet, and deleting a user removes only the database records.
 
 ## API and permissions
 

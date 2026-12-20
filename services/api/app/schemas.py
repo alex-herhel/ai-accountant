@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -71,3 +71,12 @@ class InvoiceCreate(BaseModel):
         if self.subtotal + self.tax != self.total:
             raise ValueError(TOTAL_MISMATCH_MESSAGE)
         return self
+
+
+class DocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    filename: str
+    size_bytes: int
+    created_at: datetime

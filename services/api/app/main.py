@@ -1,21 +1,36 @@
-from uuid import UUID
+from typing import Annotated
+from uuid import UUID, uuid4
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.constants import FILENAME_MAX_LENGTH
 from app.database import get_db
+from app.documents import document_path, read_pdf, save_document
+from app.documents_constants import PDF_MEDIA_TYPE
 from app.main_constants import (
     API_TITLE,
     API_VERSION,
+    DOCUMENT_NOT_FOUND_MESSAGE,
     INVALID_CREDENTIALS_MESSAGE,
     INVALID_TOKEN_MESSAGE,
     NOT_AUTHENTICATED_MESSAGE,
+    PDF_FILENAME_PATTERN,
+    PDF_UPLOAD_OPENAPI,
 )
-from app.models import Invoice, User
-from app.schemas import InvoiceCreate, InvoiceResponse, LoginRequest, TokenResponse, UserResponse
+from app.models import Document, Invoice, User
+from app.schemas import (
+    DocumentResponse,
+    InvoiceCreate,
+    InvoiceResponse,
+    LoginRequest,
+    TokenResponse,
+    UserResponse,
+)
 from app.security import create_access_token, decode_access_token, verify_password
 
 app = FastAPI(title=API_TITLE, version=API_VERSION)
@@ -74,3 +89,52 @@ def create_invoice(
     db.commit()
     db.refresh(invoice)
     return invoice
+
+
+async def uploaded_pdf(request: Request, _user: User = Depends(current_user)) -> bytes:
+    # Depends on current_user so that the body is read only after authentication.
+    return await read_pdf(request)
+
+
+@app.post("/documents", response_model=DocumentResponse, status_code=201, openapi_extra=PDF_UPLOAD_OPENAPI)
+def upload_document(
+    filename: Annotated[str, Query(max_length=FILENAME_MAX_LENGTH, pattern=PDF_FILENAME_PATTERN)],
+    user: User = Depends(current_user),
+    content: bytes = Depends(uploaded_pdf),
+    db: Session = Depends(get_db),
+) -> Document:
+    document = Document(id=uuid4(), owner_id=user.id, filename=filename, size_bytes=len(content))
+    path = save_document(document.id, content)
+    try:
+        db.add(document)
+        db.commit()
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    db.refresh(document)
+    return document
+
+
+@app.get("/documents", response_model=list[DocumentResponse])
+def list_documents(
+    user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> list[Document]:
+    return list(
+        db.scalars(select(Document).where(Document.owner_id == user.id).order_by(Document.created_at.desc()))
+    )
+
+
+@app.get("/documents/{document_id}/content", response_class=FileResponse)
+def download_document(
+    document_id: UUID, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> FileResponse:
+    document = db.scalar(select(Document).where(Document.id == document_id, Document.owner_id == user.id))
+    # Same answer for a missing document and someone else's, so IDs cannot be probed.
+    if document is None or not document_path(document.id).is_file():
+        raise HTTPException(status_code=404, detail=DOCUMENT_NOT_FOUND_MESSAGE)
+    return FileResponse(
+        document_path(document.id),
+        media_type=PDF_MEDIA_TYPE,
+        filename=document.filename,
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"},
+    )
