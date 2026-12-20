@@ -1,30 +1,21 @@
-import { createInterface } from "node:readline";
-import { CANCELLED_MESSAGE, COMPONENTS_DIR } from "./constants.mjs";
+import { COMPONENTS_DIR } from "./constants.mjs";
 import { createPackage } from "./create-package.mjs";
+import { createPipedIo } from "./piped-io.mjs";
 import { askOptions } from "./prompts.mjs";
+import { createTerminalIo } from "./terminal-io.mjs";
 
-const lineReader = createInterface({ input: process.stdin });
-// Reading lines one by one also works when the answers are piped in.
-const lines = lineReader[Symbol.asyncIterator]();
-
-async function ask(question) {
-  process.stdout.write(question);
-
-  const line = await lines.next();
-  if (line.done) {
-    throw new Error(CANCELLED_MESSAGE);
-  }
-
-  return line.value;
-}
+const report = console.error;
+const io = process.stdin.isTTY
+  ? createTerminalIo()
+  : createPipedIo(process.stdin, process.stdout, report);
 
 try {
-  const { name, ...options } = await askOptions(ask, COMPONENTS_DIR, console.error);
+  const { name, ...options } = await askOptions(io, COMPONENTS_DIR, report);
   const packageDir = createPackage(name, COMPONENTS_DIR, options);
   console.log(`Created ${packageDir}. Run "npm install" to link it.`);
 } catch (error) {
   console.error(`\n${error.message}`);
   process.exitCode = 1;
 } finally {
-  lineReader.close();
+  io.close();
 }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import { INVALID_ANSWER_MESSAGE, INVALID_NAME_MESSAGE, QUESTIONS } from "./constants.mjs";
-import { askName, askOptions, askYesNo } from "./prompts.mjs";
+import { askName, askOptions, askTypedYesNo } from "./prompts.mjs";
 
 let componentsDir;
 
@@ -19,11 +19,11 @@ function answerWith(...answers) {
 }
 
 test("asks for the name, the test, and the story", async () => {
-  const ask = answerWith("text-field", "y", "n");
+  const io = { askText: answerWith("text-field"), askYesNo: vi.fn(async () => false) };
 
-  const options = await askOptions(ask, componentsDir, vi.fn());
-  expect(options).toEqual({ name: "text-field", test: true, story: false });
-  expect(ask.mock.calls).toEqual([[QUESTIONS.name], [QUESTIONS.test], [QUESTIONS.story]]);
+  const options = await askOptions(io, componentsDir, vi.fn());
+  expect(options).toEqual({ name: "text-field", test: false, story: false });
+  expect(io.askYesNo.mock.calls).toEqual([[QUESTIONS.test], [QUESTIONS.story]]);
 });
 
 test("asks again until the name is kebab-case", async () => {
@@ -56,7 +56,7 @@ test.each([
 ])("understands the answer %j", async (answer, expected) => {
   const ask = answerWith(answer);
 
-  const result = await askYesNo(ask, QUESTIONS.test, vi.fn());
+  const result = await askTypedYesNo(ask, QUESTIONS.test, vi.fn());
   expect(result).toBe(expected);
 });
 
@@ -64,7 +64,7 @@ test("asks again after an unclear answer", async () => {
   const ask = answerWith("maybe", "n");
   const report = vi.fn();
 
-  const result = await askYesNo(ask, QUESTIONS.test, report);
+  const result = await askTypedYesNo(ask, QUESTIONS.test, report);
   expect(result).toBe(false);
   expect(report).toHaveBeenCalledWith(INVALID_ANSWER_MESSAGE);
 });

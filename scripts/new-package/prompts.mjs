@@ -14,8 +14,8 @@ export async function askName(ask, componentsDir, report) {
   }
 }
 
-/** An empty answer means yes. */
-export async function askYesNo(ask, question, report) {
+/** Reads a typed yes or no; an empty answer means yes. */
+export async function askTypedYesNo(ask, question, report) {
   while (true) {
     const answer = await ask(question);
     const normalizedAnswer = answer.trim().toLowerCase();
@@ -27,10 +27,11 @@ export async function askYesNo(ask, question, report) {
   }
 }
 
-export async function askOptions(ask, componentsDir, report) {
-  const name = await askName(ask, componentsDir, report);
-  const test = await askYesNo(ask, QUESTIONS.test, report);
-  const story = await askYesNo(ask, QUESTIONS.story, report);
+/** `io` asks in the terminal or reads piped answers: see terminal-io.mjs and piped-io.mjs. */
+export async function askOptions(io, componentsDir, report) {
+  const name = await askName(io.askText, componentsDir, report);
+  const test = await io.askYesNo(QUESTIONS.test);
+  const story = await io.askYesNo(QUESTIONS.story);
 
   return { name, test, story };
 }
