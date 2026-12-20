@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -9,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.checks import check_draft
 from app.constants import FILENAME_MAX_LENGTH
 from app.database import get_db
 from app.documents import document_path, read_pdf, save_document
@@ -30,6 +32,7 @@ from app.schemas import (
     DocumentResponse,
     ExtractionResponse,
     InvoiceCreate,
+    InvoiceDraft,
     InvoiceResponse,
     LoginRequest,
     TokenResponse,
@@ -148,15 +151,29 @@ def download_document(document: Document = Depends(own_document)) -> FileRespons
     )
 
 
+def extraction_response(extraction: Extraction, document: Document, db: Session) -> ExtractionResponse:
+    # Checked on every read, so a duplicate recorded after the extraction is also reported.
+    invoices = db.scalars(select(Invoice).where(Invoice.owner_id == document.owner_id)).all()
+    draft = InvoiceDraft.model_validate(extraction)
+    return ExtractionResponse(
+        **draft.model_dump(),
+        document_id=extraction.document_id,
+        issues=extraction.issues,
+        warnings=check_draft(draft, invoices, datetime.now(timezone.utc).date()),
+        model=extraction.model,
+        created_at=extraction.created_at,
+    )
+
+
 @app.post("/documents/{document_id}/extraction", response_model=ExtractionResponse)
 def create_extraction(
     document: Document = Depends(own_document), db: Session = Depends(get_db)
-) -> Extraction:
+) -> ExtractionResponse:
     """Reads the invoice fields once. Repeated calls return the saved draft without a new paid request."""
     by_document = select(Extraction).where(Extraction.document_id == document.id)
     existing = db.scalar(by_document)
     if existing is not None:
-        return existing
+        return extraction_response(existing, document, db)
 
     # End the transaction so that no database connection is held during the slow external call.
     db.commit()
@@ -173,16 +190,16 @@ def create_extraction(
     except IntegrityError:
         # A parallel request saved its result first.
         db.rollback()
-        return db.scalars(by_document).one()
+        return extraction_response(db.scalars(by_document).one(), document, db)
     db.refresh(extraction)
-    return extraction
+    return extraction_response(extraction, document, db)
 
 
 @app.get("/documents/{document_id}/extraction", response_model=ExtractionResponse)
 def get_extraction(
     document: Document = Depends(own_document), db: Session = Depends(get_db)
-) -> Extraction:
+) -> ExtractionResponse:
     extraction = db.scalar(select(Extraction).where(Extraction.document_id == document.id))
     if extraction is None:
         raise HTTPException(status_code=404, detail=EXTRACTION_NOT_FOUND_MESSAGE)
-    return extraction
+    return extraction_response(extraction, document, db)
