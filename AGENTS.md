@@ -27,4 +27,10 @@ Write tests for business-critical behavior as implementation begins. Run relevan
 
 ## Git workflow
 
-Use GitHub Flow: `main` is stable; work on a separate feature branch and submit through a pull request. Do not commit directly to `main`, force-push to `main`, or commit unless asked. For the initialization task the intended branch is `docs/initial-project-spec`; do not create additional branches.
+Use GitHub Flow: `main` is stable; work on a separate feature branch and submit through a pull request. Do not commit directly to `main`, force-push to `main`, or commit unless asked.
+
+### Branch and pull request naming
+
+Use the format `<type>/<scope>/<short-description>` for both branch names and PR titles. The agreed types are `feat` (new capability), `fix` (bug fix), `docs` (documentation), `refactor` (internal restructuring), `test` (tests), and `chore` (maintenance). Scope is `minor` for a small, focused change and `major` for a broad change. Use a short kebab-case description after the second slash. Example: `feat/minor/invoice-upload`.
+
+PR titles must use the same format as their branch. Before opening a PR, provide the user with ready-to-paste text filled into `.github/PULL_REQUEST_TEMPLATE.md`. Keep the PR description factual: summarize change, motivation, verification, and relevant risks or follow-ups. Do not claim checks that were not run.
