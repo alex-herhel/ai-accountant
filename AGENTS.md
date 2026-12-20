@@ -119,6 +119,8 @@ Create every branch from an up-to-date `main` and name it `<prefix>/<change-in-k
 - `minor/`: an improvement without new functionality, such as refactoring, tooling, or documentation, for example `minor/add-project-skills`.
 - `patch/`: a very small change, such as a typo, a dependency version, or a setting, for example `patch/update-readme-commands`.
 
+The pull request title is exactly the branch name, for example `feat/confirm-invoice-draft`, so the list of pull requests shows what each one changes.
+
 ### Pull request size
 
 - Keep pull requests small enough to review. Aim for at most 15 changed files; the limit is 20.

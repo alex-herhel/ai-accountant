@@ -22,7 +22,7 @@ description: Prepare, check, and publish a pull request following the project wo
 ## Publishing
 
 1. Commit and publish only when the user asks.
-2. Write a short title as a conventional commit, for example `feat: confirm invoice drafts`.
+2. Use exactly the branch name as the title, for example `feat/confirm-invoice-draft`.
 3. Write the description for a reviewer: what changed and why, what to check first, and which checks were run with their results. Do not claim checks that were not run.
 4. Push, open the pull request to `main`, and wait for the CI checks.
 5. Tell the user the link and the result. The user reviews and merges.
