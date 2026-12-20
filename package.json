@@ -1,0 +1,40 @@
+{
+  "name": "ai-accountant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "frontend/components/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace frontend",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project frontend",
+    "test": "vitest run",
+    "storybook": "storybook dev --port 6006",
+    "build-storybook": "storybook build",
+    "new:package": "node scripts/new-package/new-package.mjs"
+  },
+  "devDependencies": {
+    "@storybook/nextjs-vite": "^11.0.7",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.5.3",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.6.0",
+    "storybook": "^11.0.7",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@ai-accountant/invoice-table",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/empty-state": "*",
+    "@ai-accountant/invoice-row": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}

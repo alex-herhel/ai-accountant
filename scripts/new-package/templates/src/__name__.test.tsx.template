@@ -1,0 +1,10 @@
+import { render, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { __Component__ } from "./__name__";
+
+test("shows its content", () => {
+  render(<__Component__>Content</__Component__>);
+
+  const content = screen.getByText("Content");
+  expect(content).toBeDefined();
+});

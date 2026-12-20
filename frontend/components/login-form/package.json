@@ -1,0 +1,15 @@
+{
+  "name": "@ai-accountant/login-form",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/brand": "*",
+    "@ai-accountant/button": "*",
+    "@ai-accountant/page-header": "*",
+    "@ai-accountant/text-field": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}

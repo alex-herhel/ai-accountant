@@ -1,0 +1,28 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@ai-accountant/app-shell": "*",
+    "@ai-accountant/card-grid": "*",
+    "@ai-accountant/empty-state": "*",
+    "@ai-accountant/invoice-details": "*",
+    "@ai-accountant/invoice-row": "*",
+    "@ai-accountant/invoice-table": "*",
+    "@ai-accountant/invoice-totals": "*",
+    "@ai-accountant/link": "*",
+    "@ai-accountant/login-form": "*",
+    "@ai-accountant/page-header": "*",
+    "@ai-accountant/panel": "*",
+    "@ai-accountant/search-field": "*",
+    "@ai-accountant/summary-card": "*",
+    "next": "^16.5.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}

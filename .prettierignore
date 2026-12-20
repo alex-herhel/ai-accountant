@@ -1,0 +1,14 @@
+# Generated
+node_modules
+.next
+next-env.d.ts
+package-lock.json
+storybook-static
+
+# Not frontend code
+*.md
+.github
+.vscode
+backend
+compose.yaml
+pyrightconfig.json

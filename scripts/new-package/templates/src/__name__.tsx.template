@@ -1,0 +1,6 @@
+import { styles } from "./__name__.styles";
+import type { __Component__Props } from "./__name__.types";
+
+export function __Component__({ children }: __Component__Props) {
+  return <div className={styles.root}>{children}</div>;
+}

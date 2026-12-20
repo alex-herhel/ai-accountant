@@ -2,22 +2,24 @@
 
 ## Target system
 
-The planned system separates user interaction, business controls, and AI workflow orchestration. `apps/web`, `services/api`, and PostgreSQL are implemented; `services/agent` and `services/mcp` remain design boundaries.
+The planned system separates user interaction, business controls, and AI workflow orchestration. `frontend`, `backend`, and PostgreSQL are implemented; `services/agent` and `services/mcp` remain design boundaries.
 
 ```text
-User -> apps/web -> services/api -> PostgreSQL
-                         ^
-                         | explicitly defined tools
-                    services/agent
-                         |
+User -> frontend -> backend -> PostgreSQL
+                       ^
+                       | explicitly defined tools
+                  services/agent
+                       |
                   Claude API
 services/mcp (later, selected controlled capabilities)
 ```
 
 ## Component responsibilities
 
-- `apps/web`: Next.js UI for dashboard, documents, assistant, and review/approval flows; calls the API and does not own business rules.
-- `services/api`: FastAPI boundary for authentication, authorization, input validation, business logic, persistence, and controlled operations.
+- `frontend`: Next.js UI for dashboard, documents, assistant, and review/approval flows; calls the API and does not own business rules.
+- `frontend/components`: interface components, one package each, shown in Storybook; they receive data through props and never call the API.
+- `theme`: design tokens shared by `frontend` and Storybook.
+- `backend`: FastAPI boundary for authentication, authorization, input validation, business logic, persistence, and controlled operations.
 - `services/agent`: LangGraph workflows and state; calls explicitly exposed backend tools and cannot access the database directly or override backend rules.
 - `services/mcp`: later, separate MCP server exposing a deliberately selected subset of capabilities; it does not replace the API.
 - `packages/contracts`: shared contracts if a concrete cross-language need warrants them.
