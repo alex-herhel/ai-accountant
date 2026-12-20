@@ -1,0 +1,38 @@
+# Architecture
+
+## Target system
+
+The planned system separates user interaction, business controls, and AI workflow orchestration. At this foundation phase these are design boundaries; no services or runtime components are implemented.
+
+```text
+User -> apps/web -> services/api -> PostgreSQL
+                         ^
+                         | explicitly defined tools
+                    services/agent
+                         |
+                  OpenAI API (planned)
+services/mcp (later, selected controlled capabilities)
+```
+
+## Component responsibilities
+
+- `apps/web`: Next.js UI for dashboard, documents, assistant, and review/approval flows; calls the API and does not own business rules.
+- `services/api`: FastAPI boundary for authentication, authorization, input validation, business logic, persistence, and controlled operations.
+- `services/agent`: LangGraph workflows and state; calls explicitly exposed backend tools and cannot access the database directly or override backend rules.
+- `services/mcp`: later, separate MCP server exposing a deliberately selected subset of capabilities; it does not replace the API.
+- `packages/contracts`: shared contracts if a concrete cross-language need warrants them.
+- PostgreSQL: application records; pgvector only after a defined retrieval use case.
+- `infra`: local infrastructure configuration when infrastructure is introduced.
+- `docs`: product, architecture, security, and AI design records.
+
+## Data flow
+
+For document processing, the UI submits a PDF through the API. The backend validates the request and controls storage and access. An extraction workflow may return structured candidate fields; the backend validates schema and business invariants before storing results. Uncertain fields and category suggestions go to a user review. For questions, the agent selects from bounded tools; each tool enforces permissions and returns only needed data. For sensitive actions, the system records a proposal and waits for a human decision before execution.
+
+## AI boundaries
+
+The model proposes interpretations and responses, not authoritative financial calculations or permissions. The API validates all model-derived data and applies deterministic rules. Tools are narrowly scoped, typed, and permission checked. Models receive only data required for the task. No model gets credentials, direct database access, arbitrary SQL execution, or an implicit ability to perform a financial action.
+
+## Current versus future
+
+Current work is documentation only. Backend/database, frontend, document extraction, agent workflows, advanced AI infrastructure, quality/security hardening, and deployment follow the roadmap in README. Redis is optional for an actual cache or asynchronous workload; pgvector is conditional on a concrete RAG need. No Docker configuration is introduced in Phase 1.
