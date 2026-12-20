@@ -1,0 +1,13 @@
+{
+  "name": "@ai-accountant/sidebar",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/brand": "*"
+  },
+  "peerDependencies": {
+    "next": "^16.5.3",
+    "react": "^19.1.0"
+  }
+}

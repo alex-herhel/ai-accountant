@@ -17,7 +17,7 @@ Demonstrate practical AI engineering within a conventional business application:
 
 ## Planned stack
 
-Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and TanStack Query; Python 3.12+, FastAPI, Pydantic, SQLAlchemy, and Alembic; PostgreSQL; Claude API and LangGraph. A separate MCP server, pgvector, Redis, and Langfuse are later-phase options. Dependencies and infrastructure will be introduced only when needed.
+Next.js, React, TypeScript, Tailwind CSS, and Storybook; Python 3.12+, FastAPI, Pydantic, SQLAlchemy, and Alembic; PostgreSQL; Claude API and LangGraph. A separate MCP server, pgvector, Redis, and Langfuse are later-phase options. Dependencies and infrastructure will be introduced only when needed.
 
 ## Status
 
@@ -25,7 +25,7 @@ Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. 
 
 ## Run locally
 
-Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 22.12+.
+Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 24.15+ (or 22.22.2+).
 
 1. Copy `.env.example` to `.env`, then set your own `AI_ACCOUNTANT_JWT_SECRET` (for example, from `openssl rand -hex 32`) and `AI_ACCOUNTANT_DEMO_PASSWORD` (at least 12 characters). To try document extraction, also set `AI_ACCOUNTANT_ANTHROPIC_API_KEY`; requests are billed to that key.
 
@@ -33,10 +33,10 @@ Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and No
 
    ```bash
    docker compose up -d
-   cd services/api
-   uv run --env-file ../../.env alembic upgrade head
-   uv run --env-file ../../.env python -m app.seed_demo_user
-   uv run --env-file ../../.env uvicorn app.main:app --port 8000
+   cd backend
+   uv run --env-file ../.env alembic upgrade head
+   uv run --env-file ../.env python -m app.demo.seed_demo_user
+   uv run --env-file ../.env uvicorn app.main:app --port 8000
    ```
 
    The seed command creates the demo account and adds synthetic invoices if the account has none. Running it again does not change an existing password.
@@ -44,12 +44,29 @@ Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and No
 3. Start the frontend in a second terminal, also from the repository root:
 
    ```bash
-   cd apps/web
    npm ci
    npm run dev
    ```
 
 4. Open http://localhost:3000 and sign in with the demo email and password from `.env`. API documentation is at http://localhost:8000/docs.
+
+## Project structure
+
+- `frontend/`: the Next.js application. Pages take data from `features/` and pass it to components.
+- `components/`: interface components. Each one is a separate package with its own styles, types, story, and test; none of them requests data.
+- `theme/`: colors, fonts, and sizes shared by the application and Storybook.
+- `backend/`: the FastAPI application, with one folder per business area.
+
+Run the commands for the frontend and components from the repository root:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run storybook` | Show all components at http://localhost:6006 |
+| `npm run new:package -- <name>` | Create a component package; run `npm install` afterwards |
+| `npm test` | Run frontend and component tests |
+| `npm run format:check`, `npm run typecheck`, `npm run lint` | Check the code |
+
+Run backend tests with `uv run pytest` from `backend/`.
 
 ## Roadmap
 

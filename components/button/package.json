@@ -1,0 +1,9 @@
+{
+  "name": "@ai-accountant/button",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}

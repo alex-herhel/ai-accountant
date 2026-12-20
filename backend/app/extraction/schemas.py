@@ -1,0 +1,35 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+from app.checks.schemas import DraftWarning
+from app.invoices.schemas import InvoiceDraft, InvoiceField
+
+
+class ModelInvoice(BaseModel):
+    """What the model is asked to return. Plain strings: the API decides what is valid."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    supplier: str | None
+    invoice_number: str | None
+    issue_date: str | None
+    currency: str | None
+    subtotal: str | None
+    tax: str | None
+    total: str | None
+    ambiguous_fields: list[InvoiceField]
+
+
+class ValidatedDraft(BaseModel):
+    draft: InvoiceDraft
+    issues: dict[str, str]
+
+
+class ExtractionResponse(InvoiceDraft):
+    document_id: UUID
+    issues: dict[str, str]
+    warnings: list[DraftWarning]
+    model: str
+    created_at: datetime

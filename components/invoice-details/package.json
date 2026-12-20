@@ -1,0 +1,15 @@
+{
+  "name": "@ai-accountant/invoice-details",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/detail-row": "*",
+    "@ai-accountant/page-header": "*",
+    "@ai-accountant/panel": "*",
+    "@ai-accountant/status-badge": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}

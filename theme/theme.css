@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@source "../components";
+@source "../frontend/src";
+
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+
+  /* Only these text sizes exist; the line height is always inherited. */
+  --text-*: initial;
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --text-xl: 18px;
+  --text-2xl: 24px;
+  --text-3xl: 29px;
+
+  --font-weight-strong: 650;
+  --font-weight-brand: 750;
+
+  --color-ink: #172b24;
+  --color-ink-soft: #53635a;
+  --color-muted: #718078;
+  --color-muted-soft: #98a39c;
+  --color-heading: #87938b;
+
+  --color-line: #e4eae5;
+  --color-line-soft: #edf0ed;
+  --color-paper: #f7f9f6;
+  --color-paper-soft: #fbfcfb;
+
+  --color-green: #137b55;
+  --color-green-dark: #126b4a;
+  --color-green-light: #eaf5ee;
+  --color-brand-light: #dff3e8;
+  --color-avatar: #e7efe9;
+  --color-status: #31764d;
+  --color-status-light: #edf5ef;
+  --color-error: #a33;
+
+  --radius-control: 7px;
+  --radius-card: 11px;
+
+  /* The sidebar and multi-column layouts appear from this width. */
+  --breakpoint-desktop: 801px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+}

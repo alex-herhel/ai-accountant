@@ -9,7 +9,7 @@ Phase 4 processes invoice PDFs and must retain the source file. The project runs
 
 ## Decisions
 
-- Store files in a local directory (`AI_ACCOUNTANT_DOCUMENTS_DIR`, default `services/api/storage/documents`), excluded from Git. Keep metadata and ownership in PostgreSQL.
+- Store files in a local directory (`AI_ACCOUNTANT_DOCUMENTS_DIR`, default `backend/storage/documents`), excluded from Git. Keep metadata and ownership in PostgreSQL.
 - Name files by server-generated document ID. The uploaded filename is stored only as a label.
 - Send the PDF as the raw request body with the filename as a query parameter. The API authenticates the user before reading the body and stops reading at the 10 MB limit, without a multipart parser dependency.
 

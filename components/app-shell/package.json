@@ -1,0 +1,13 @@
+{
+  "name": "@ai-accountant/app-shell",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/sidebar": "*",
+    "@ai-accountant/topbar": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}

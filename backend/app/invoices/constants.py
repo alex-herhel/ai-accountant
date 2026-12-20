@@ -1,0 +1,8 @@
+ISO_DATE_PATTERN = r"\d{4}-\d{2}-\d{2}"
+PLAIN_AMOUNT_PATTERN = r"\d+(\.\d+)?"
+CURRENCY_CODE_PATTERN = r"^[A-Z]{3}$"
+
+INVALID_CURRENCY_MESSAGE = "currency must contain three letters"
+TOTAL_MISMATCH_MESSAGE = "total must equal subtotal plus tax"
+INVALID_DATE_MESSAGE = "date must be YYYY-MM-DD"
+INVALID_AMOUNT_MESSAGE = "amount must be a plain decimal number"
