@@ -1,0 +1,21 @@
+---
+name: new-component
+description: Create a UI component package in frontend/components following the project rules. Use when asked to add a component, or when a page contains styled markup that should become a component.
+---
+
+# New component
+
+1. Choose a kebab-case name that says what the component shows, for example `invoice-row`. Check that `frontend/components/<name>/` does not exist yet.
+2. Run `npm run new:package -- <name>` from the repository root, then `npm install` to link the package.
+3. Write the component in `src/<name>.tsx`:
+   - It receives all data through props and never requests the API, reads the session, or uses routing hooks.
+   - Values arrive ready to show: formatting and mapping happen in `frontend/src/features/`.
+   - Interface text and values that need context go to `src/<name>.constants.ts`.
+4. Put Tailwind classes in `src/<name>.styles.ts`. Use the tokens from `theme/theme.css`; add a token there instead of repeating an arbitrary value.
+5. Put props types in `src/<name>.types.ts` and export the component and its public types from `src/index.ts`.
+6. Use another component through its package, for example `@ai-accountant/button`, and add it to `dependencies` in `package.json`. Add `next` to `peerDependencies` only when the component imports it.
+7. Write one story per meaningful state in `src/<name>.stories.tsx`, and tests in `src/<name>.test.tsx`: one behavior per test.
+8. Add the package to `frontend/package.json` when a page uses it.
+9. Run `npm run format`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build-storybook`.
+
+A component is one pull request. Each new package adds about seven files, so count them against the limit in AGENTS.md.

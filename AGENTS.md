@@ -108,7 +108,16 @@ Write tests for business-critical behavior as implementation begins. Run relevan
 
 ## Git workflow
 
-Use GitHub Flow: `main` is stable; work on a separate feature branch and submit through a pull request. Do not commit directly to `main`, force-push to `main`, or commit unless asked. For the initialization task the intended branch is `docs/initial-project-spec`; do not create additional branches.
+Use GitHub Flow: `main` is stable; work on a separate feature branch and submit through a pull request. Do not commit directly to `main`, force-push to `main`, or commit unless asked.
+
+### Branch names
+
+Create every branch from an up-to-date `main` and name it `<prefix>/<change-in-kebab-case>`, with no other levels:
+
+- `feat/`: new functionality for the user or the API, for example `feat/confirm-invoice-draft`.
+- `fix/`: a bug fix, for example `fix/invoice-total-rounding`.
+- `minor/`: an improvement without new functionality, such as refactoring, tooling, or documentation, for example `minor/add-project-skills`.
+- `patch/`: a very small change, such as a typo, a dependency version, or a setting, for example `patch/update-readme-commands`.
 
 ### Pull request size
 
