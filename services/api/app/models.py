@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, String, Uuid, func
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, Numeric, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.constants import (
@@ -14,6 +14,7 @@ from app.constants import (
     SUPPLIER_MAX_LENGTH,
 )
 from app.database import Base
+from app.extraction_constants import MODEL_ID_MAX_LENGTH
 from app.models_constants import EMAIL_MAX_LENGTH, PASSWORD_HASH_MAX_LENGTH
 
 
@@ -56,3 +57,26 @@ class Document(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     owner: Mapped[User] = relationship(back_populates="documents")
+
+
+class Extraction(Base):
+    """Fields read from a document by a model: an unverified draft, not an invoice."""
+
+    __tablename__ = "extractions"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    document_id: Mapped[UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    supplier: Mapped[str | None] = mapped_column(String(SUPPLIER_MAX_LENGTH))
+    invoice_number: Mapped[str | None] = mapped_column(String(INVOICE_NUMBER_MAX_LENGTH))
+    issue_date: Mapped[date | None] = mapped_column(Date)
+    currency: Mapped[str | None] = mapped_column(String(CURRENCY_CODE_LENGTH))
+    subtotal: Mapped[Decimal | None] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    tax: Mapped[Decimal | None] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    total: Mapped[Decimal | None] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    issues: Mapped[dict[str, str]] = mapped_column(JSON)
+    model: Mapped[str] = mapped_column(String(MODEL_ID_MAX_LENGTH))
+    input_tokens: Mapped[int] = mapped_column(Integer)
+    output_tokens: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

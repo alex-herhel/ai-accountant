@@ -1,5 +1,7 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
@@ -11,6 +13,7 @@ from app.constants import (
     INVOICE_NUMBER_MAX_LENGTH,
     SUPPLIER_MAX_LENGTH,
 )
+from app.extraction_constants import CURRENCY_CODE_PATTERN, ISO_DATE_PATTERN, PLAIN_AMOUNT_PATTERN
 from app.schemas_constants import (
     INVALID_CURRENCY_MESSAGE,
     LOGIN_PASSWORD_MAX_LENGTH,
@@ -79,4 +82,69 @@ class DocumentResponse(BaseModel):
     id: UUID
     filename: str
     size_bytes: int
+    created_at: datetime
+
+
+class ModelInvoice(BaseModel):
+    """What the model is asked to return. Plain strings: the API decides what is valid."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    supplier: str | None
+    invoice_number: str | None
+    issue_date: str | None
+    currency: str | None
+    subtotal: str | None
+    tax: str | None
+    total: str | None
+    ambiguous_fields: list[
+        Literal["supplier", "invoice_number", "issue_date", "currency", "subtotal", "tax", "total"]
+    ]
+
+
+DraftAmount = Annotated[
+    Decimal, Field(ge=0, max_digits=AMOUNT_MAX_DIGITS, decimal_places=AMOUNT_DECIMAL_PLACES)
+]
+
+
+class InvoiceDraft(BaseModel):
+    """Invoice fields that may be incomplete, with the same limits as InvoiceCreate."""
+
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
+
+    supplier: str | None = Field(min_length=1, max_length=SUPPLIER_MAX_LENGTH)
+    invoice_number: str | None = Field(min_length=1, max_length=INVOICE_NUMBER_MAX_LENGTH)
+    issue_date: date | None
+    currency: str | None = Field(pattern=CURRENCY_CODE_PATTERN)
+    subtotal: DraftAmount | None
+    tax: DraftAmount | None
+    total: DraftAmount | None
+
+    @field_validator("issue_date", mode="before")
+    @classmethod
+    def require_iso_date(cls, value: object) -> object:
+        if isinstance(value, str) and not re.fullmatch(ISO_DATE_PATTERN, value, re.ASCII):
+            raise ValueError("date must be YYYY-MM-DD")
+        return value
+
+    @field_validator("subtotal", "tax", "total", mode="before")
+    @classmethod
+    def require_plain_amount(cls, value: object) -> object:
+        if isinstance(value, str) and not re.fullmatch(PLAIN_AMOUNT_PATTERN, value, re.ASCII):
+            raise ValueError("amount must be a plain decimal number")
+        return value
+
+
+class ExtractionResult(BaseModel):
+    draft: InvoiceDraft
+    issues: dict[str, str]
+    model: str
+    input_tokens: int
+    output_tokens: int
+
+
+class ExtractionResponse(InvoiceDraft):
+    document_id: UUID
+    issues: dict[str, str]
+    model: str
     created_at: datetime
