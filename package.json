@@ -18,10 +18,9 @@
     "test": "vitest run",
     "storybook": "storybook dev --port 6006",
     "build-storybook": "storybook build",
-    "new:package": "node scripts/new-package/new-package.mjs"
+    "new:package": "plop component"
   },
   "devDependencies": {
-    "@clack/prompts": "^1.9.0",
     "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/postcss": "^4.1.0",
     "@testing-library/react": "^16.3.3",
@@ -31,6 +30,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.5.3",
     "jsdom": "^31.3.0",
+    "plop": "^4.0.5",
     "prettier": "^3.6.0",
     "storybook": "^11.0.7",
     "tailwindcss": "^4.1.0",

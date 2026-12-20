@@ -12,3 +12,6 @@ storybook-static
 backend
 compose.yaml
 pyrightconfig.json
+
+# Handlebars templates for new:package
+templates

@@ -1,15 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { __Component__ } from "./__name__";
+import { {{pascalCase name}} } from "./{{name}}";
 
 test("shows its content", () => {
-  render(<__Component__>Content</__Component__>);
+  render(<{{pascalCase name}}>Content</{{pascalCase name}}>);
 
   const content = screen.getByText("Content");
   expect(content).toBeDefined();
 });
 
 test("renders nothing without content", () => {
-  const { container } = render(<__Component__>{null}</__Component__>);
+  const { container } = render(<{{pascalCase name}}>{null}</{{pascalCase name}}>);
   expect(container.innerHTML).toBe("");
 });
