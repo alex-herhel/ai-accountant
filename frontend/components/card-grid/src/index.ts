@@ -1,2 +1,2 @@
 export { CardGrid } from "./card-grid";
-export type { CardGridProps } from "./card-grid.types";
+export type { CardGridProps } from "./types";

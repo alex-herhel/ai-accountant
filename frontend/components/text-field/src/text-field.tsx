@@ -1,7 +1,11 @@
-import { styles } from "./text-field.styles";
-import type { TextFieldProps } from "./text-field.types";
+import { styles } from "./styles";
+import type { TextFieldProps } from "./types";
 
 export function TextField({ label, name, type = "text", autoComplete, required }: TextFieldProps) {
+  if (!label || !name) {
+    return null;
+  }
+
   return (
     <label className={styles.root}>
       {label}

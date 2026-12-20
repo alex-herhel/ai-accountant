@@ -1,7 +1,11 @@
-import { styles } from "./search-field.styles";
-import type { SearchFieldProps } from "./search-field.types";
+import { styles } from "./styles";
+import type { SearchFieldProps } from "./types";
 
 export function SearchField({ label, placeholder, value, onChange }: SearchFieldProps) {
+  if (!label || !placeholder || typeof value !== "string" || !onChange) {
+    return null;
+  }
+
   return (
     <div className={styles.root}>
       <input

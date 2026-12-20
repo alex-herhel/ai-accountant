@@ -1,9 +1,13 @@
 import { Button } from "@ai-accountant/button";
-import { SIGN_OUT_LABEL, TOPBAR_TITLE } from "./topbar.constants";
-import { styles } from "./topbar.styles";
-import type { TopbarProps } from "./topbar.types";
+import { SIGN_OUT_LABEL, TOPBAR_TITLE } from "./constants";
+import { styles } from "./styles";
+import type { TopbarProps } from "./types";
 
 export function Topbar({ email, onSignOut }: TopbarProps) {
+  if (!onSignOut) {
+    return null;
+  }
+
   const initial = email?.charAt(0).toUpperCase();
 
   return (

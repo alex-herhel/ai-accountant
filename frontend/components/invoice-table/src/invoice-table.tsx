@@ -1,11 +1,17 @@
 import { EmptyState } from "@ai-accountant/empty-state";
 import { InvoiceRow } from "@ai-accountant/invoice-row";
-import { HEADINGS, NO_INVOICES_MESSAGE } from "./invoice-table.constants";
-import { styles } from "./invoice-table.styles";
-import type { InvoiceTableProps } from "./invoice-table.types";
+import { HEADINGS, NO_INVOICES_MESSAGE } from "./constants";
+import { styles } from "./styles";
+import type { InvoiceTableProps } from "./types";
 
 export function InvoiceTable({ invoices, emptyMessage = NO_INVOICES_MESSAGE }: InvoiceTableProps) {
-  if (invoices.length === 0) {
+  if (!Array.isArray(invoices)) {
+    return null;
+  }
+
+  // An absent item would break the row keys; incomplete rows hide themselves.
+  const presentInvoices = invoices.filter(Boolean);
+  if (presentInvoices.length === 0) {
     return <EmptyState message={emptyMessage} />;
   }
 
@@ -23,7 +29,7 @@ export function InvoiceTable({ invoices, emptyMessage = NO_INVOICES_MESSAGE }: I
         </thead>
 
         <tbody>
-          {invoices.map((invoice) => (
+          {presentInvoices.map((invoice) => (
             <InvoiceRow key={invoice.id} invoice={invoice} />
           ))}
         </tbody>

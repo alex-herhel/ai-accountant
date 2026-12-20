@@ -1,10 +1,15 @@
-import { NO_TOTALS_VALUE } from "./invoice-totals.constants";
-import type { InvoiceTotalsProps } from "./invoice-totals.types";
+import { NO_TOTALS_VALUE } from "./constants";
+import type { InvoiceTotalsProps } from "./types";
 
 export function InvoiceTotals({ totals }: InvoiceTotalsProps) {
-  if (totals.length === 0) {
+  if (!Array.isArray(totals)) {
+    return null;
+  }
+
+  const shownTotals = totals.filter(Boolean);
+  if (shownTotals.length === 0) {
     return NO_TOTALS_VALUE;
   }
 
-  return totals.map((total) => <div key={total}>{total}</div>);
+  return shownTotals.map((total) => <div key={total}>{total}</div>);
 }

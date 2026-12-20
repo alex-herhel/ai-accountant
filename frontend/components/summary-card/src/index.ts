@@ -1,2 +1,2 @@
 export { SummaryCard } from "./summary-card";
-export type { SummaryCardProps } from "./summary-card.types";
+export type { SummaryCardProps } from "./types";

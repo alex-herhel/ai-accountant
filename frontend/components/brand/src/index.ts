@@ -1,2 +1,2 @@
 export { Brand } from "./brand";
-export type { BrandProps } from "./brand.types";
+export type { BrandProps } from "./types";

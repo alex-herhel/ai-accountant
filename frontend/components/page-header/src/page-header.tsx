@@ -1,7 +1,11 @@
-import { styles } from "./page-header.styles";
-import type { PageHeaderProps } from "./page-header.types";
+import { styles } from "./styles";
+import type { PageHeaderProps } from "./types";
 
 export function PageHeader({ eyebrow, title, description, action }: PageHeaderProps) {
+  if (!eyebrow || !title || !description) {
+    return null;
+  }
+
   return (
     <div className={styles.root}>
       <div>

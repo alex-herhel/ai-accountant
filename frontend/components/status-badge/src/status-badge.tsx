@@ -1,6 +1,10 @@
-import { styles } from "./status-badge.styles";
-import type { StatusBadgeProps } from "./status-badge.types";
+import { styles } from "./styles";
+import type { StatusBadgeProps } from "./types";
 
 export function StatusBadge({ label }: StatusBadgeProps) {
+  if (!label) {
+    return null;
+  }
+
   return <span className={styles.root}>{label}</span>;
 }

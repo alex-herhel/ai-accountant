@@ -1,6 +1,10 @@
-import { styles } from "./empty-state.styles";
-import type { EmptyStateProps } from "./empty-state.types";
+import { styles } from "./styles";
+import type { EmptyStateProps } from "./types";
 
 export function EmptyState({ message }: EmptyStateProps) {
+  if (!message) {
+    return null;
+  }
+
   return <p className={styles.root}>{message}</p>;
 }

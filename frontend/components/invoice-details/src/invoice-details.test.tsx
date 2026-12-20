@@ -24,3 +24,17 @@ test("shows each amount next to its label", () => {
   const { container } = render(<InvoiceDetails invoice={INVOICE} />);
   expect(container.textContent).toContain("Subtotal€1,000.00Tax€190.00Total€1,190.00");
 });
+
+test("renders nothing without an invoice", () => {
+  const invoice = null as unknown as typeof INVOICE;
+
+  const { container } = render(<InvoiceDetails invoice={invoice} />);
+  expect(container.innerHTML).toBe("");
+});
+
+test.each(Object.keys(INVOICE))("renders nothing when %s is empty", (field) => {
+  const incompleteInvoice = { ...INVOICE, [field]: "" };
+
+  const { container } = render(<InvoiceDetails invoice={incompleteInvoice} />);
+  expect(container.innerHTML).toBe("");
+});

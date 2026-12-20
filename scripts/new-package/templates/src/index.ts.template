@@ -1,2 +1,2 @@
 export { __Component__ } from "./__name__";
-export type { __Component__Props } from "./__name__.types";
+export type { __Component__Props } from "./types";

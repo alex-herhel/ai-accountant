@@ -8,3 +8,8 @@ test("shows its cards", () => {
   const card = screen.getByText("First card");
   expect(card).toBeDefined();
 });
+
+test("renders nothing without cards", () => {
+  const { container } = render(<CardGrid>{null}</CardGrid>);
+  expect(container.innerHTML).toBe("");
+});

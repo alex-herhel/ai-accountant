@@ -1,7 +1,7 @@
 import type { StorybookConfig } from "@storybook/nextjs-vite";
 
 const config: StorybookConfig = {
-  stories: ["../frontend/components/*/src/*.stories.tsx"],
+  stories: ["../frontend/components/*/stories/*.stories.tsx"],
   framework: "@storybook/nextjs-vite",
   core: { disableTelemetry: true },
 

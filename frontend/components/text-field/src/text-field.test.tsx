@@ -10,3 +10,11 @@ test("connects the label to the input", () => {
   expect(input.type).toBe("email");
   expect(input.required).toBe(true);
 });
+
+test.each([
+  ["", "email"],
+  ["Email", ""],
+])("renders nothing when the label %j or the name %j is empty", (label, name) => {
+  const { container } = render(<TextField label={label} name={name} />);
+  expect(container.innerHTML).toBe("");
+});

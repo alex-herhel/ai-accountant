@@ -8,3 +8,8 @@ test("shows the status", () => {
   const status = screen.getByText("Recorded");
   expect(status).toBeDefined();
 });
+
+test("renders nothing without a status", () => {
+  const { container } = render(<StatusBadge label="" />);
+  expect(container.innerHTML).toBe("");
+});
