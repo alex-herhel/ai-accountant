@@ -12,6 +12,14 @@ Follow the planned stack: Next.js/React/TypeScript for `apps/web`; Python 3.12+,
 
 Prefer small, typed, readable changes and deterministic business rules for financial validation and anomaly detection. Treat external and model-produced input as untrusted. Document significant architectural decisions as ADRs. Keep user-facing behavior and API contracts consistent with the PRD and architecture documents.
 
+### Constants and types
+
+- Keep constants and types out of the files that use them: put them in a separate file in the same directory.
+- `apps/web`: `<file>.constants.ts` / `<file>.types.ts`, or `constants.ts` / `types.ts` in a route folder. Shared ones go in `src/constants.ts` / `src/types.ts`.
+- `services/api`: `<module>_constants.py`; shared ones go in `app/constants.py`. Types live in `models.py` and `schemas.py`.
+- Move a constant or type towards the root only when several files need it.
+- Keep literal values in Alembic migrations: they are a historical snapshot and must not follow later constant changes.
+
 ## Tests and verification
 
 Write tests for business-critical behavior as implementation begins. Run relevant tests and quality checks for changed code, and report what was run. Do not claim verification that was not performed. Do not add tests during a documentation-only task unless requested.
@@ -28,3 +36,10 @@ Write tests for business-critical behavior as implementation begins. Run relevan
 ## Git workflow
 
 Use GitHub Flow: `main` is stable; work on a separate feature branch and submit through a pull request. Do not commit directly to `main`, force-push to `main`, or commit unless asked. For the initialization task the intended branch is `docs/initial-project-spec`; do not create additional branches.
+
+### Pull request size
+
+- A pull request changes at most 15 files. Up to 20 is allowed only as an exception, when a split would break the logic; explain why in the description.
+- Every changed file counts, including configuration, generated files, and lockfiles.
+- One pull request covers one logical step with a clear purpose. It must build and pass checks on top of the previous one.
+- When a task needs more files, propose the split before writing code, and list the pull requests in merge order.

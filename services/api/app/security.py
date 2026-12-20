@@ -5,9 +5,9 @@ import jwt
 from pwdlib import PasswordHash
 
 from app.config import settings
+from app.security_constants import JWT_ALGORITHM, MISSING_JWT_SECRET_MESSAGE
 
 password_hash = PasswordHash.recommended()
-ALGORITHM = "HS256"
 
 
 def hash_password(password: str) -> str:
@@ -20,14 +20,14 @@ def verify_password(password: str, hashed: str) -> bool:
 
 def create_access_token(user_id: UUID) -> str:
     if not settings.jwt_secret:
-        raise RuntimeError("AI_ACCOUNTANT_JWT_SECRET must be set")
+        raise RuntimeError(MISSING_JWT_SECRET_MESSAGE)
     now = datetime.now(timezone.utc)
     payload = {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=settings.access_token_minutes)}
-    return jwt.encode(payload, settings.jwt_secret, algorithm=ALGORITHM)
+    return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)
 
 
 def decode_access_token(token: str) -> UUID:
     if not settings.jwt_secret:
-        raise RuntimeError("AI_ACCOUNTANT_JWT_SECRET must be set")
-    payload = jwt.decode(token, settings.jwt_secret, algorithms=[ALGORITHM])
+        raise RuntimeError(MISSING_JWT_SECRET_MESSAGE)
+    payload = jwt.decode(token, settings.jwt_secret, algorithms=[JWT_ALGORITHM])
     return UUID(payload["sub"])

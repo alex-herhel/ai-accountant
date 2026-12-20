@@ -5,15 +5,23 @@ from uuid import UUID, uuid4
 from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.constants import (
+    AMOUNT_DECIMAL_PLACES,
+    AMOUNT_MAX_DIGITS,
+    CURRENCY_CODE_LENGTH,
+    INVOICE_NUMBER_MAX_LENGTH,
+    SUPPLIER_MAX_LENGTH,
+)
 from app.database import Base
+from app.models_constants import EMAIL_MAX_LENGTH, PASSWORD_HASH_MAX_LENGTH
 
 
 class User(Base):
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
+    email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(PASSWORD_HASH_MAX_LENGTH))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     invoices: Mapped[list["Invoice"]] = relationship(back_populates="owner")
@@ -24,13 +32,13 @@ class Invoice(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    supplier: Mapped[str] = mapped_column(String(200))
-    invoice_number: Mapped[str] = mapped_column(String(100))
+    supplier: Mapped[str] = mapped_column(String(SUPPLIER_MAX_LENGTH))
+    invoice_number: Mapped[str] = mapped_column(String(INVOICE_NUMBER_MAX_LENGTH))
     issue_date: Mapped[date] = mapped_column(Date)
-    currency: Mapped[str] = mapped_column(String(3))
-    subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2))
-    tax: Mapped[Decimal] = mapped_column(Numeric(12, 2))
-    total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(CURRENCY_CODE_LENGTH))
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    tax: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    total: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     owner: Mapped[User] = relationship(back_populates="invoices")
