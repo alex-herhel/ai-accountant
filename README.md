@@ -25,7 +25,7 @@ Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. 
 
 ## Run locally
 
-Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 20+.
+Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 22.12+.
 
 1. Copy `.env.example` to `.env`, then set your own `AI_ACCOUNTANT_JWT_SECRET` (for example, from `openssl rand -hex 32`) and `AI_ACCOUNTANT_DEMO_PASSWORD` (at least 12 characters).
 
