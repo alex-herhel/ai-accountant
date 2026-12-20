@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
 
-export type __Component__Props = {
+export type ExampleComponentProps = {
   children: ReactNode;
 };

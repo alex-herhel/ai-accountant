@@ -1,7 +1,7 @@
 import { styles } from "./styles";
-import type { __Component__Props } from "./types";
+import type { ExampleComponentProps } from "./types";
 
-export function __Component__({ children }: __Component__Props) {
+export function ExampleComponent({ children }: ExampleComponentProps) {
   if (!children) {
     return null;
   }

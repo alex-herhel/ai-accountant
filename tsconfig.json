@@ -3,6 +3,8 @@
   "include": [
     "frontend/components/*/src",
     "frontend/components/*/stories",
+    "templates/components/*/src",
+    "templates/components/*/stories",
     ".storybook/*.ts",
     "vitest.*.ts"
   ]
