@@ -6,12 +6,15 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.constants import FILENAME_MAX_LENGTH
 from app.database import get_db
 from app.documents import document_path, read_pdf, save_document
 from app.documents_constants import PDF_MEDIA_TYPE
+from app.extraction import extract_invoice
+from app.extraction_constants import EXTRACTION_NOT_FOUND_MESSAGE
 from app.main_constants import (
     API_TITLE,
     API_VERSION,
@@ -22,9 +25,10 @@ from app.main_constants import (
     PDF_FILENAME_PATTERN,
     PDF_UPLOAD_OPENAPI,
 )
-from app.models import Document, Invoice, User
+from app.models import Document, Extraction, Invoice, User
 from app.schemas import (
     DocumentResponse,
+    ExtractionResponse,
     InvoiceCreate,
     InvoiceResponse,
     LoginRequest,
@@ -124,17 +128,61 @@ def list_documents(
     )
 
 
-@app.get("/documents/{document_id}/content", response_class=FileResponse)
-def download_document(
+def own_document(
     document_id: UUID, user: User = Depends(current_user), db: Session = Depends(get_db)
-) -> FileResponse:
+) -> Document:
     document = db.scalar(select(Document).where(Document.id == document_id, Document.owner_id == user.id))
     # Same answer for a missing document and someone else's, so IDs cannot be probed.
     if document is None or not document_path(document.id).is_file():
         raise HTTPException(status_code=404, detail=DOCUMENT_NOT_FOUND_MESSAGE)
+    return document
+
+
+@app.get("/documents/{document_id}/content", response_class=FileResponse)
+def download_document(document: Document = Depends(own_document)) -> FileResponse:
     return FileResponse(
         document_path(document.id),
         media_type=PDF_MEDIA_TYPE,
         filename=document.filename,
         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"},
     )
+
+
+@app.post("/documents/{document_id}/extraction", response_model=ExtractionResponse)
+def create_extraction(
+    document: Document = Depends(own_document), db: Session = Depends(get_db)
+) -> Extraction:
+    """Reads the invoice fields once. Repeated calls return the saved draft without a new paid request."""
+    by_document = select(Extraction).where(Extraction.document_id == document.id)
+    existing = db.scalar(by_document)
+    if existing is not None:
+        return existing
+
+    # End the transaction so that no database connection is held during the slow external call.
+    db.commit()
+    result = extract_invoice(document_path(document.id).read_bytes())
+
+    extraction = Extraction(
+        document_id=document.id,
+        **result.draft.model_dump(),
+        **result.model_dump(exclude={"draft"}),
+    )
+    db.add(extraction)
+    try:
+        db.commit()
+    except IntegrityError:
+        # A parallel request saved its result first.
+        db.rollback()
+        return db.scalars(by_document).one()
+    db.refresh(extraction)
+    return extraction
+
+
+@app.get("/documents/{document_id}/extraction", response_model=ExtractionResponse)
+def get_extraction(
+    document: Document = Depends(own_document), db: Session = Depends(get_db)
+) -> Extraction:
+    extraction = db.scalar(select(Extraction).where(Extraction.document_id == document.id))
+    if extraction is None:
+        raise HTTPException(status_code=404, detail=EXTRACTION_NOT_FOUND_MESSAGE)
+    return extraction

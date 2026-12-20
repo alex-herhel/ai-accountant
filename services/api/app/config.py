@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +9,8 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     access_token_minutes: int = 15
     documents_dir: Path = Path(__file__).resolve().parents[1] / "storage" / "documents"
+    anthropic_api_key: SecretStr = SecretStr("")
+    extraction_model: str = "claude-haiku-5-5"
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="AI_ACCOUNTANT_", extra="ignore")
 

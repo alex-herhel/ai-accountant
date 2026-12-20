@@ -8,6 +8,8 @@ Use synthetic invoices and financial records only. Never commit real financial d
 
 Uploaded PDFs are limited to 10 MB, checked for a PDF header and end marker, and stored under server-generated names in a directory excluded from Git. These checks do not prove that a file is harmless, so later processing must treat it as untrusted. Only the owner can list or download a document, and downloads are sent as attachments. Files are not encrypted by the application. They are kept until removed manually: there is no deletion endpoint or automatic expiry yet, and deleting a user removes only the database records.
 
+Extraction sends the complete PDF to Anthropic's Claude API, so upload synthetic documents only. It runs only when the owner requests it. The API key is read from the environment; failures are logged by type, status, and request ID, without document contents.
+
 ## API and permissions
 
 Authentication is part of the first backend phase, not a later add-on. Use application-managed accounts, Argon2 password hashing, and signed bearer access tokens with a 15-minute expiry. Do not provide public registration in the initial slice. A local demo account is created by an explicit seed command that reads its password from the environment; never store that password or signing secrets in source control, and never log plaintext passwords. Validate all external input and authorize every operation on the backend. Enforce access at the resource and tool boundary; UI hiding is not authorization. Use least privilege for service and provider credentials. Do not log secrets or unnecessary document contents.

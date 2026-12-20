@@ -17,17 +17,17 @@ Demonstrate practical AI engineering within a conventional business application:
 
 ## Planned stack
 
-Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and TanStack Query; Python 3.12+, FastAPI, Pydantic, SQLAlchemy, and Alembic; PostgreSQL; OpenAI API and LangGraph. A separate MCP server, pgvector, Redis, and Langfuse are later-phase options. Dependencies and infrastructure will be introduced only when needed.
+Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and TanStack Query; Python 3.12+, FastAPI, Pydantic, SQLAlchemy, and Alembic; PostgreSQL; Claude API and LangGraph. A separate MCP server, pgvector, Redis, and Langfuse are later-phase options. Dependencies and infrastructure will be introduced only when needed.
 
 ## Status
 
-Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. The application has an authenticated FastAPI API with PostgreSQL persistence, and a Next.js frontend with sign-in, a dashboard, an invoice list with search, and invoice details. Phase 4 (document processing) is next; there are no AI features yet.
+Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. The application has an authenticated FastAPI API with PostgreSQL persistence, and a Next.js frontend with sign-in, a dashboard, an invoice list with search, and invoice details. Phase 4 (document processing) is in progress: the API accepts PDF invoices and extracts their fields with Claude into a draft for review. There is no screen for this yet.
 
 ## Run locally
 
 Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 22.12+.
 
-1. Copy `.env.example` to `.env`, then set your own `AI_ACCOUNTANT_JWT_SECRET` (for example, from `openssl rand -hex 32`) and `AI_ACCOUNTANT_DEMO_PASSWORD` (at least 12 characters).
+1. Copy `.env.example` to `.env`, then set your own `AI_ACCOUNTANT_JWT_SECRET` (for example, from `openssl rand -hex 32`) and `AI_ACCOUNTANT_DEMO_PASSWORD` (at least 12 characters). To try document extraction, also set `AI_ACCOUNTANT_ANTHROPIC_API_KEY`; requests are billed to that key.
 
 2. Start the database and the API from the repository root:
 
