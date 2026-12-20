@@ -85,6 +85,9 @@ class DocumentResponse(BaseModel):
     created_at: datetime
 
 
+InvoiceField = Literal["supplier", "invoice_number", "issue_date", "currency", "subtotal", "tax", "total"]
+
+
 class ModelInvoice(BaseModel):
     """What the model is asked to return. Plain strings: the API decides what is valid."""
 
@@ -97,9 +100,7 @@ class ModelInvoice(BaseModel):
     subtotal: str | None
     tax: str | None
     total: str | None
-    ambiguous_fields: list[
-        Literal["supplier", "invoice_number", "issue_date", "currency", "subtotal", "tax", "total"]
-    ]
+    ambiguous_fields: list[InvoiceField]
 
 
 DraftAmount = Annotated[
@@ -143,8 +144,18 @@ class ExtractionResult(BaseModel):
     output_tokens: int
 
 
+class DraftWarning(BaseModel):
+    """A reason to look closer. It does not block or change anything."""
+
+    code: str
+    message: str
+    fields: list[InvoiceField]
+    invoice_ids: list[UUID] = []
+
+
 class ExtractionResponse(InvoiceDraft):
     document_id: UUID
     issues: dict[str, str]
+    warnings: list[DraftWarning]
     model: str
     created_at: datetime
