@@ -3,9 +3,14 @@ import os
 from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import User
+from app.models import Invoice, User
 from app.security import hash_password
-from app.seed_demo_user_constants import DEMO_EMAIL_ENV, DEMO_PASSWORD_ENV, DEMO_PASSWORD_MIN_LENGTH
+from app.seed_demo_user_constants import (
+    DEMO_EMAIL_ENV,
+    DEMO_INVOICES,
+    DEMO_PASSWORD_ENV,
+    DEMO_PASSWORD_MIN_LENGTH,
+)
 
 
 def main() -> None:
@@ -16,8 +21,15 @@ def main() -> None:
     if len(password) < DEMO_PASSWORD_MIN_LENGTH:
         raise SystemExit(f"Demo password must be at least {DEMO_PASSWORD_MIN_LENGTH} characters")
     with SessionLocal.begin() as db:
-        if db.scalar(select(User.id).where(User.email == email)) is None:
-            db.add(User(email=email, password_hash=hash_password(password)))
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None:
+            user = User(email=email, password_hash=hash_password(password))
+            db.add(user)
+            db.flush()
+
+        has_invoices = db.scalar(select(Invoice.id).where(Invoice.owner_id == user.id).limit(1)) is not None
+        if not has_invoices:
+            db.add_all(Invoice(owner_id=user.id, **invoice.model_dump()) for invoice in DEMO_INVOICES)
 
 
 if __name__ == "__main__":
