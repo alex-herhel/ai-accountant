@@ -5,7 +5,7 @@
   "type": "module",
   "workspaces": [
     "frontend",
-    "components/*"
+    "frontend/components/*"
   ],
   "scripts": {
     "dev": "npm run dev --workspace frontend",

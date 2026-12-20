@@ -2,7 +2,7 @@
 
 ## Target system
 
-The planned system separates user interaction, business controls, and AI workflow orchestration. `frontend`, `components`, `backend`, and PostgreSQL are implemented; `services/agent` and `services/mcp` remain design boundaries.
+The planned system separates user interaction, business controls, and AI workflow orchestration. `frontend`, `backend`, and PostgreSQL are implemented; `services/agent` and `services/mcp` remain design boundaries.
 
 ```text
 User -> frontend -> backend -> PostgreSQL
@@ -17,7 +17,7 @@ services/mcp (later, selected controlled capabilities)
 ## Component responsibilities
 
 - `frontend`: Next.js UI for dashboard, documents, assistant, and review/approval flows; calls the API and does not own business rules.
-- `components`: interface components, one package each, shown in Storybook; they receive data through props and never call the API.
+- `frontend/components`: interface components, one package each, shown in Storybook; they receive data through props and never call the API.
 - `theme`: design tokens shared by `frontend` and Storybook.
 - `backend`: FastAPI boundary for authentication, authorization, input validation, business logic, persistence, and controlled operations.
 - `services/agent`: LangGraph workflows and state; calls explicitly exposed backend tools and cannot access the database directly or override backend rules.

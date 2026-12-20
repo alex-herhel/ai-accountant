@@ -53,7 +53,7 @@ Requirements: Docker, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and No
 ## Project structure
 
 - `frontend/`: the Next.js application. Pages take data from `features/` and pass it to components.
-- `components/`: interface components. Each one is a separate package with its own styles, types, story, and test; none of them requests data.
+- `frontend/components/`: interface components. Each one is a separate package with its own styles, types, story, and test; none of them requests data.
 - `theme/`: colors, fonts, and sizes shared by the application and Storybook.
 - `backend/`: the FastAPI application, with one folder per business area.
 

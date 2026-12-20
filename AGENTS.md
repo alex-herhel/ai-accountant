@@ -18,24 +18,25 @@ ai-accountant/
 ├── .storybook/               # one Storybook for all components
 ├── scripts/new-package/      # script and templates for new:package
 ├── theme/theme.css           # shared Tailwind colors, fonts, and sizes; not a component
-├── components/
-│   └── button/               # every component is its own package
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── src/
-│           ├── index.ts
-│           ├── button.tsx
-│           ├── button.styles.ts      # Tailwind classes
-│           ├── button.types.ts
-│           ├── button.constants.ts   # only when needed
-│           ├── button.stories.tsx
-│           └── button.test.tsx
-├── frontend/src/
-│   ├── app/                  # pages: take data from features, pass it to components
-│   │   └── (workspace)/      # pages for signed-in users, with a shared layout
-│   ├── features/             # auth, invoices: logic and API requests
-│   ├── lib/api/              # shared API client and session token
-│   └── constants.ts          # shared routes and API addresses
+├── frontend/
+│   ├── components/
+│   │   └── button/           # every component is its own package
+│   │       ├── package.json
+│   │       ├── tsconfig.json
+│   │       └── src/
+│   │           ├── index.ts
+│   │           ├── button.tsx
+│   │           ├── button.styles.ts      # Tailwind classes
+│   │           ├── button.types.ts
+│   │           ├── button.constants.ts   # only when needed
+│   │           ├── button.stories.tsx
+│   │           └── button.test.tsx
+│   └── src/
+│       ├── app/              # pages: take data from features, pass it to components
+│       │   └── (workspace)/  # pages for signed-in users, with a shared layout
+│       ├── features/         # auth, invoices: logic and API requests
+│       ├── lib/api/          # shared API client and session token
+│       └── constants.ts      # shared routes and API addresses
 └── backend/
     ├── migrations/
     └── app/
@@ -76,7 +77,7 @@ Write code that a person can read once and understand.
 
 2. **No values that need context to understand.** Move numbers, strings used in comparisons, and all interface text to constants in a separate file. Exceptions: `0`, `1`, an empty string, `null`/`None`, and test data inside tests.
 3. **One folder per business area.** Do not collect unrelated files in one folder.
-4. **One component per file and per package** in `components/`, with its own styles, types, story, and test. Create it with `npm run new:package -- <name>` and `npm install`, or by hand with the same structure. Components never request data: they receive it through props. Style them with Tailwind CSS.
+4. **One component per file and per package** in `frontend/components/`, with its own styles, types, story, and test. Create it with `npm run new:package -- <name>` and `npm install`, or by hand with the same structure. Components never request data: they receive it through props. Style them with Tailwind CSS.
 5. **Thin routes.** A route accepts the request and returns the response; the logic lives in `service.py`.
 6. **One function does one thing.** If describing it needs the word "and", split it. Aim for at most 20 lines per function and 150 per file; a longer one is fine when it is still easy to read.
 7. **Return early.** When something required is missing or invalid, leave the function first, then do the main work without nested conditions.

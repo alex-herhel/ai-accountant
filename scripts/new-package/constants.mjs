@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 export const TEMPLATES_DIR = fileURLToPath(new URL("./templates", import.meta.url));
-export const COMPONENTS_DIR = fileURLToPath(new URL("../../components", import.meta.url));
+export const COMPONENTS_DIR = fileURLToPath(new URL("../../frontend/components", import.meta.url));
 
 export const TEMPLATE_EXTENSION = ".template";
 export const NAME_PLACEHOLDER = "__name__";
