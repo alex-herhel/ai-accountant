@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: { alias: { "@": frontendSource } },
   test: {
     environment: "jsdom",
-    include: ["frontend/**/*.test.{ts,tsx}"],
+    include: ["{frontend,templates}/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });

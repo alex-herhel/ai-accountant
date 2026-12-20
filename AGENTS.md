@@ -17,7 +17,7 @@ ai-accountant/
 ├── package.json              # npm workspaces and all npm commands
 ├── .storybook/               # one Storybook for all components
 ├── plopfile.mjs              # questions of new:package
-├── templates/component/      # files of a new component
+├── templates/components/     # example-component: the working template of new:package
 ├── theme/theme.css           # shared Tailwind colors, fonts, and sizes; not a component
 ├── frontend/
 │   ├── components/

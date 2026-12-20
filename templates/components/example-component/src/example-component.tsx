@@ -1,7 +1,7 @@
 import { styles } from "./styles";
-import type { {{pascalCase name}}Props } from "./types";
+import type { ExampleComponentProps } from "./types";
 
-export function {{pascalCase name}}({ children }: {{pascalCase name}}Props) {
+export function ExampleComponent({ children }: ExampleComponentProps) {
   if (!children) {
     return null;
   }

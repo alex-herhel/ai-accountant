@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
 
-export type {{pascalCase name}}Props = {
+export type ExampleComponentProps = {
   children: ReactNode;
 };

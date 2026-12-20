@@ -1,7 +1,15 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
 
 const COMPONENTS_DIR = "frontend/components";
-const TEMPLATES_DIR = "templates/component";
+
+// The template is a working component, so editors and checks understand it.
+const TEMPLATE_DIR = "templates/components/example-component";
+const TEMPLATE_NAME = "example-component";
+const TEMPLATE_COMPONENT_NAME = "ExampleComponent";
+
+const TEST_FILE_SUFFIX = ".test.tsx";
+const STORIES_DIR = "stories";
 
 // Lowercase words separated by single hyphens, for example "text-field".
 const NAME_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
@@ -19,14 +27,38 @@ function validateName(name) {
   return true;
 }
 
-/** Leaves out the test file and the story when the user does not want them. */
-function getTemplateFiles({ test, story }) {
-  const skippedTest = test ? [] : ["!**/*.test.tsx.hbs"];
-  const skippedStory = story ? [] : ["!**/stories/**"];
-  return [`${TEMPLATES_DIR}/**`, ...skippedTest, ...skippedStory];
+/** Template files relative to the template folder, without the ones the user does not want. */
+function listTemplateFiles({ test, story }) {
+  const entries = readdirSync(TEMPLATE_DIR, { recursive: true, withFileTypes: true });
+  const files = entries.filter((entry) => entry.isFile());
+  const paths = files.map((file) => path.relative(TEMPLATE_DIR, `${file.parentPath}/${file.name}`));
+
+  return paths.filter((filePath) => {
+    if (!test && filePath.endsWith(TEST_FILE_SUFFIX)) return false;
+    if (!story && filePath.startsWith(STORIES_DIR)) return false;
+    return true;
+  });
 }
 
 export default function createGenerators(plop) {
+  const toPascalCase = plop.getHelper("pascalCase");
+
+  function renameTemplate(text, name) {
+    const componentName = toPascalCase(name);
+    return text.replaceAll(TEMPLATE_NAME, name).replaceAll(TEMPLATE_COMPONENT_NAME, componentName);
+  }
+
+  function createFileAction(filePath, name) {
+    const targetPath = renameTemplate(filePath, name);
+
+    return {
+      type: "add",
+      path: `${COMPONENTS_DIR}/${name}/${targetPath}`,
+      templateFile: `${TEMPLATE_DIR}/${filePath}`,
+      transform: (content) => renameTemplate(content, name),
+    };
+  }
+
   plop.setGenerator("component", {
     description: "Create a UI component package",
     prompts: [
@@ -44,16 +76,12 @@ export default function createGenerators(plop) {
         choices: YES_NO_CHOICES,
       },
     ],
-    actions: (answers) => [
-      {
-        type: "addMany",
-        destination: `${COMPONENTS_DIR}/{{name}}`,
-        base: TEMPLATES_DIR,
-        templateFiles: getTemplateFiles(answers),
-        stripExtensions: ["hbs"],
-        globOptions: { dot: false },
-      },
-      `Created ${COMPONENTS_DIR}/${answers.name}. Run "npm install" to link it.`,
-    ],
+    actions: (answers) => {
+      const templateFiles = listTemplateFiles(answers);
+      const fileActions = templateFiles.map((filePath) => createFileAction(filePath, answers.name));
+      const doneMessage = `Created ${COMPONENTS_DIR}/${answers.name}. Run "npm install" to link it.`;
+
+      return [...fileActions, doneMessage];
+    },
   });
 }
