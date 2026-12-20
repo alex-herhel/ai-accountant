@@ -5,6 +5,7 @@ import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { createPackage } from "./create-package.mjs";
 
+const ALL_FILES = { test: true, story: true };
 let componentsDir;
 
 beforeEach(() => {
@@ -12,11 +13,15 @@ beforeEach(() => {
   componentsDir = mkdtempSync(prefix);
 });
 
-test("creates a package with all its files", () => {
-  const packageDir = createPackage("text-field", componentsDir);
-
+function listFiles(packageDir) {
   const entries = readdirSync(packageDir, { recursive: true });
-  expect(entries.sort()).toEqual([
+  return entries.sort();
+}
+
+test("creates a package with all its files", () => {
+  const packageDir = createPackage("text-field", componentsDir, ALL_FILES);
+
+  expect(listFiles(packageDir)).toEqual([
     "package.json",
     "src",
     "src/index.ts",
@@ -30,8 +35,24 @@ test("creates a package with all its files", () => {
   ]);
 });
 
+test("leaves out the test file when it is not wanted", () => {
+  const packageDir = createPackage("text-field", componentsDir, { test: false, story: true });
+
+  const files = listFiles(packageDir);
+  expect(files).not.toContain("src/text-field.test.tsx");
+  expect(files).toContain("stories/text-field.stories.tsx");
+});
+
+test("leaves out the story when it is not wanted", () => {
+  const packageDir = createPackage("text-field", componentsDir, { test: true, story: false });
+
+  const files = listFiles(packageDir);
+  expect(files).not.toContain("stories");
+  expect(files).toContain("src/text-field.test.tsx");
+});
+
 test("fills in the package and component names", () => {
-  const packageDir = createPackage("text-field", componentsDir);
+  const packageDir = createPackage("text-field", componentsDir, ALL_FILES);
 
   const manifest = readFileSync(path.join(packageDir, "package.json"), "utf8");
   const component = readFileSync(path.join(packageDir, "src/text-field.tsx"), "utf8");
@@ -40,13 +61,16 @@ test("fills in the package and component names", () => {
 });
 
 test("does not overwrite an existing package", () => {
-  createPackage("button", componentsDir);
-  expect(() => createPackage("button", componentsDir)).toThrow("already exists");
+  createPackage("button", componentsDir, ALL_FILES);
+
+  const createAgain = () => createPackage("button", componentsDir, ALL_FILES);
+  expect(createAgain).toThrow("already exists");
 });
 
 test.each(["", "TextField", "text_field", "../button", "button-"])(
   "rejects the name %j",
   (name) => {
-    expect(() => createPackage(name, componentsDir)).toThrow("kebab-case");
+    const create = () => createPackage(name, componentsDir, ALL_FILES);
+    expect(create).toThrow("kebab-case");
   },
 );
