@@ -1,0 +1,8 @@
+{
+  "include": ["services/api"],
+  "exclude": ["**/.venv", "**/__pycache__", "**/node_modules"],
+  "venvPath": "services/api",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "extraPaths": ["services/api"]
+}

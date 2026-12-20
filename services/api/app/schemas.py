@@ -4,15 +4,29 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from app.constants import (
+    AMOUNT_DECIMAL_PLACES,
+    AMOUNT_MAX_DIGITS,
+    CURRENCY_CODE_LENGTH,
+    INVOICE_NUMBER_MAX_LENGTH,
+    SUPPLIER_MAX_LENGTH,
+)
+from app.schemas_constants import (
+    INVALID_CURRENCY_MESSAGE,
+    LOGIN_PASSWORD_MAX_LENGTH,
+    TOKEN_TYPE,
+    TOTAL_MISMATCH_MESSAGE,
+)
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=1, max_length=256)
+    password: str = Field(min_length=1, max_length=LOGIN_PASSWORD_MAX_LENGTH)
 
 
 class TokenResponse(BaseModel):
     access_token: str
-    token_type: str = "bearer"
+    token_type: str = TOKEN_TYPE
 
 
 class UserResponse(BaseModel):
@@ -36,24 +50,24 @@ class InvoiceResponse(BaseModel):
 
 
 class InvoiceCreate(BaseModel):
-    supplier: str = Field(min_length=1, max_length=200)
-    invoice_number: str = Field(min_length=1, max_length=100)
+    supplier: str = Field(min_length=1, max_length=SUPPLIER_MAX_LENGTH)
+    invoice_number: str = Field(min_length=1, max_length=INVOICE_NUMBER_MAX_LENGTH)
     issue_date: date
-    currency: str = Field(min_length=3, max_length=3)
-    subtotal: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
-    tax: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
-    total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    currency: str = Field(min_length=CURRENCY_CODE_LENGTH, max_length=CURRENCY_CODE_LENGTH)
+    subtotal: Decimal = Field(ge=0, max_digits=AMOUNT_MAX_DIGITS, decimal_places=AMOUNT_DECIMAL_PLACES)
+    tax: Decimal = Field(ge=0, max_digits=AMOUNT_MAX_DIGITS, decimal_places=AMOUNT_DECIMAL_PLACES)
+    total: Decimal = Field(ge=0, max_digits=AMOUNT_MAX_DIGITS, decimal_places=AMOUNT_DECIMAL_PLACES)
 
     @field_validator("currency")
     @classmethod
     def uppercase_currency(cls, value: str) -> str:
         value = value.upper()
         if not value.isalpha():
-            raise ValueError("currency must contain three letters")
+            raise ValueError(INVALID_CURRENCY_MESSAGE)
         return value
 
     @model_validator(mode="after")
     def amounts_match(self) -> "InvoiceCreate":
         if self.subtotal + self.tax != self.total:
-            raise ValueError("total must equal subtotal plus tax")
+            raise ValueError(TOTAL_MISMATCH_MESSAGE)
         return self
