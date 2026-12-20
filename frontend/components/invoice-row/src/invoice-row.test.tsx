@@ -25,3 +25,29 @@ test("links the invoice number to its details", () => {
   const link = screen.getByRole("link", { name: "S-100" });
   expect(link.getAttribute("href")).toBe("/invoices/1");
 });
+
+function renderRow(invoice: typeof INVOICE) {
+  return render(
+    <table>
+      <tbody>
+        <InvoiceRow invoice={invoice} />
+      </tbody>
+    </table>,
+  );
+}
+
+test("renders nothing without an invoice", () => {
+  const invoice = null as unknown as typeof INVOICE;
+
+  const { container } = renderRow(invoice);
+  const body = container.querySelector("tbody");
+  expect(body?.innerHTML).toBe("");
+});
+
+test.each(Object.keys(INVOICE))("renders nothing when %s is empty", (field) => {
+  const incompleteInvoice = { ...INVOICE, [field]: "" };
+
+  const { container } = renderRow(incompleteInvoice);
+  const body = container.querySelector("tbody");
+  expect(body?.innerHTML).toBe("");
+});

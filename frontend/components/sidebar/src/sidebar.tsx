@@ -1,10 +1,20 @@
 import { Brand } from "@ai-accountant/brand";
 import Link from "next/link";
-import { LATER_ITEMS, LATER_TITLE, WORKSPACE_TITLE } from "./sidebar.constants";
-import { styles } from "./sidebar.styles";
-import type { SidebarProps } from "./sidebar.types";
+import { LATER_ITEMS, LATER_TITLE, WORKSPACE_TITLE } from "./constants";
+import { styles } from "./styles";
+import type { NavigationLink, SidebarProps } from "./types";
+
+function isComplete(link: NavigationLink | null) {
+  return Boolean(link?.label && link.href);
+}
 
 export function Sidebar({ homeHref, links, activeHref }: SidebarProps) {
+  if (!homeHref || !Array.isArray(links)) {
+    return null;
+  }
+
+  const completeLinks = links.filter(isComplete);
+
   return (
     <aside className={styles.root}>
       <Link className={styles.brand} href={homeHref}>
@@ -12,7 +22,7 @@ export function Sidebar({ homeHref, links, activeHref }: SidebarProps) {
       </Link>
 
       <div className={styles.sectionTitle}>{WORKSPACE_TITLE}</div>
-      {links.map(({ label, href }) => (
+      {completeLinks.map(({ label, href }) => (
         <Link
           key={href}
           className={href === activeHref ? styles.activeLink : styles.link}

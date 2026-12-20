@@ -23,3 +23,8 @@ test("ignores clicks when disabled", () => {
   fireEvent.click(button);
   expect(onClick).not.toHaveBeenCalled();
 });
+
+test("renders nothing without a label", () => {
+  const { container } = render(<Button>{""}</Button>);
+  expect(container.innerHTML).toBe("");
+});

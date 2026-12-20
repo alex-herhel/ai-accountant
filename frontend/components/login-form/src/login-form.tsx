@@ -3,11 +3,15 @@ import { Button } from "@ai-accountant/button";
 import { PageHeader } from "@ai-accountant/page-header";
 import { TextField } from "@ai-accountant/text-field";
 import type { FormEvent } from "react";
-import { FIELDS, HEADER, SUBMIT_LABEL, SUBMITTING_LABEL } from "./login-form.constants";
-import { styles } from "./login-form.styles";
-import type { LoginFormProps } from "./login-form.types";
+import { FIELDS, HEADER, SUBMIT_LABEL, SUBMITTING_LABEL } from "./constants";
+import { styles } from "./styles";
+import type { LoginFormProps } from "./types";
 
 export function LoginForm({ error, submitting = false, onSubmit }: LoginFormProps) {
+  if (!onSubmit) {
+    return null;
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 

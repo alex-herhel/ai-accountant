@@ -19,3 +19,10 @@ test("allows signing out before the user is loaded", () => {
   fireEvent.click(button);
   expect(onSignOut).toHaveBeenCalledOnce();
 });
+
+test("renders nothing without a sign-out handler", () => {
+  const onSignOut = undefined as unknown as () => void;
+
+  const { container } = render(<Topbar email="demo@example.com" onSignOut={onSignOut} />);
+  expect(container.innerHTML).toBe("");
+});

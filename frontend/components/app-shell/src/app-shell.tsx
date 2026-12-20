@@ -1,7 +1,7 @@
 import { Sidebar } from "@ai-accountant/sidebar";
 import { Topbar } from "@ai-accountant/topbar";
-import { styles } from "./app-shell.styles";
-import type { AppShellProps } from "./app-shell.types";
+import { styles } from "./styles";
+import type { AppShellProps } from "./types";
 
 export function AppShell({
   homeHref,
@@ -11,6 +11,10 @@ export function AppShell({
   onSignOut,
   children,
 }: AppShellProps) {
+  if (!children) {
+    return null;
+  }
+
   return (
     <div className={styles.root}>
       <Sidebar homeHref={homeHref} links={links} activeHref={activeHref} />

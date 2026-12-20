@@ -30,3 +30,10 @@ test("cannot be sent twice", () => {
   const button = screen.getByRole<HTMLButtonElement>("button", { name: "Signing in…" });
   expect(button.disabled).toBe(true);
 });
+
+test("renders nothing without a submit handler", () => {
+  const onSubmit = undefined as unknown as () => void;
+
+  const { container } = render(<LoginForm onSubmit={onSubmit} />);
+  expect(container.innerHTML).toBe("");
+});

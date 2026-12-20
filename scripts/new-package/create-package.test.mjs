@@ -20,11 +20,12 @@ test("creates a package with all its files", () => {
     "package.json",
     "src",
     "src/index.ts",
-    "src/text-field.stories.tsx",
-    "src/text-field.styles.ts",
+    "src/styles.ts",
     "src/text-field.test.tsx",
     "src/text-field.tsx",
-    "src/text-field.types.ts",
+    "src/types.ts",
+    "stories",
+    "stories/text-field.stories.tsx",
     "tsconfig.json",
   ]);
 });

@@ -2,11 +2,19 @@ import { DetailRow } from "@ai-accountant/detail-row";
 import { PageHeader } from "@ai-accountant/page-header";
 import { Panel } from "@ai-accountant/panel";
 import { StatusBadge } from "@ai-accountant/status-badge";
-import { AMOUNTS_TITLE, EYEBROW, INFORMATION_TITLE, LABELS } from "./invoice-details.constants";
-import { styles } from "./invoice-details.styles";
-import type { InvoiceDetailsProps } from "./invoice-details.types";
+import { AMOUNTS_TITLE, EYEBROW, INFORMATION_TITLE, LABELS, REQUIRED_FIELDS } from "./constants";
+import { styles } from "./styles";
+import type { InvoiceDetailsData, InvoiceDetailsProps } from "./types";
+
+function isComplete(invoice: InvoiceDetailsData | null) {
+  return REQUIRED_FIELDS.every((field) => invoice?.[field]);
+}
 
 export function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
+  if (!isComplete(invoice)) {
+    return null;
+  }
+
   const description = `Invoice ${invoice.invoiceNumber} · Issued ${invoice.issueDate}`;
 
   return (

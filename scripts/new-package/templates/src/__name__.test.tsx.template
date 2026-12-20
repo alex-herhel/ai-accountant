@@ -8,3 +8,8 @@ test("shows its content", () => {
   const content = screen.getByText("Content");
   expect(content).toBeDefined();
 });
+
+test("renders nothing without content", () => {
+  const { container } = render(<__Component__>{null}</__Component__>);
+  expect(container.innerHTML).toBe("");
+});

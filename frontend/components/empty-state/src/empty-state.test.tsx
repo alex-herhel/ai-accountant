@@ -8,3 +8,8 @@ test("shows the message", () => {
   const message = screen.getByText("Loading invoices…");
   expect(message).toBeDefined();
 });
+
+test("renders nothing without a message", () => {
+  const { container } = render(<EmptyState message="" />);
+  expect(container.innerHTML).toBe("");
+});

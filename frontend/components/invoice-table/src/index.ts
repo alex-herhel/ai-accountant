@@ -1,2 +1,2 @@
 export { InvoiceTable } from "./invoice-table";
-export type { InvoiceTableProps } from "./invoice-table.types";
+export type { InvoiceTableProps } from "./types";

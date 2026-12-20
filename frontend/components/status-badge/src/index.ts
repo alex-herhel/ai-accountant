@@ -1,2 +1,2 @@
 export { StatusBadge } from "./status-badge";
-export type { StatusBadgeProps } from "./status-badge.types";
+export type { StatusBadgeProps } from "./types";

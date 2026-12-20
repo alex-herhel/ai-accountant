@@ -9,3 +9,8 @@ test("shows the product name with its first letter as the mark", () => {
   const name = screen.getByText("Synthetic Books");
   expect(name.contains(mark)).toBe(true);
 });
+
+test("renders nothing without a name", () => {
+  const { container } = render(<Brand name="" />);
+  expect(container.innerHTML).toBe("");
+});

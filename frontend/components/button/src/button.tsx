@@ -1,5 +1,5 @@
-import { buttonStyles, FULL_WIDTH_STYLE } from "./button.styles";
-import type { ButtonProps } from "./button.types";
+import { buttonStyles, FULL_WIDTH_STYLE } from "./styles";
+import type { ButtonProps } from "./types";
 
 export function Button({
   children,
@@ -9,6 +9,10 @@ export function Button({
   disabled = false,
   onClick,
 }: ButtonProps) {
+  if (!children) {
+    return null;
+  }
+
   const widthStyle = fullWidth ? FULL_WIDTH_STYLE : "";
 
   return (

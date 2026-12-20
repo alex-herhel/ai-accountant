@@ -1,9 +1,18 @@
 import { StatusBadge } from "@ai-accountant/status-badge";
 import Link from "next/link";
-import { styles } from "./invoice-row.styles";
-import type { InvoiceRowProps } from "./invoice-row.types";
+import { REQUIRED_FIELDS } from "./constants";
+import { styles } from "./styles";
+import type { InvoiceRowData, InvoiceRowProps } from "./types";
+
+function isComplete(invoice: InvoiceRowData | null) {
+  return REQUIRED_FIELDS.every((field) => invoice?.[field]);
+}
 
 export function InvoiceRow({ invoice }: InvoiceRowProps) {
+  if (!isComplete(invoice)) {
+    return null;
+  }
+
   return (
     <tr className={styles.root}>
       <td className={styles.supplier}>
