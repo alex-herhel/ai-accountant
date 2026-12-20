@@ -1,37 +1,57 @@
+import { isCancel, select, text } from "@clack/prompts";
+import {
+  CANCELLED_MESSAGE,
+  DEFAULT_FILES,
+  NAME_EXAMPLE,
+  QUESTIONS,
+  YES_NO_OPTIONS,
+} from "./constants.mjs";
 import { findNameProblem } from "./create-package.mjs";
-import { INVALID_ANSWER_MESSAGE, NO_ANSWERS, QUESTIONS, YES_ANSWERS } from "./constants.mjs";
 
-/** Asks again until the name is valid and free; `ask` shows a question and returns the answer. */
-export async function askName(ask, componentsDir, report) {
-  while (true) {
-    const answer = await ask(QUESTIONS.name);
-    const name = answer.trim();
+/** Returns the problem to show under the input, or undefined when the name can be used. */
+export function validateName(name, componentsDir) {
+  const problem = findNameProblem(name ?? "", componentsDir);
+  return problem || undefined;
+}
 
-    const problem = findNameProblem(name, componentsDir);
-    if (!problem) return name;
-
-    report(problem);
+/** Ctrl+C or Escape returns a special value instead of an answer. */
+function stopIfCancelled(answer) {
+  if (isCancel(answer)) {
+    throw new Error(CANCELLED_MESSAGE);
   }
 }
 
-/** Reads a typed yes or no; an empty answer means yes. */
-export async function askTypedYesNo(ask, question, report) {
-  while (true) {
-    const answer = await ask(question);
-    const normalizedAnswer = answer.trim().toLowerCase();
+async function askName(componentsDir) {
+  const name = await text({
+    message: QUESTIONS.name,
+    placeholder: NAME_EXAMPLE,
+    validate: (value) => validateName(value, componentsDir),
+  });
 
-    if (!normalizedAnswer || YES_ANSWERS.includes(normalizedAnswer)) return true;
-    if (NO_ANSWERS.includes(normalizedAnswer)) return false;
-
-    report(INVALID_ANSWER_MESSAGE);
-  }
+  stopIfCancelled(name);
+  return name;
 }
 
-/** `io` asks in the terminal or reads piped answers: see terminal-io.mjs and piped-io.mjs. */
-export async function askOptions(io, componentsDir, report) {
-  const name = await askName(io.askText, componentsDir, report);
-  const test = await io.askYesNo(QUESTIONS.test);
-  const story = await io.askYesNo(QUESTIONS.story);
+async function askYesNo(message) {
+  const answer = await select({ message, options: YES_NO_OPTIONS });
+
+  stopIfCancelled(answer);
+  return answer;
+}
+
+async function askOptions(componentsDir) {
+  const name = await askName(componentsDir);
+  const test = await askYesNo(QUESTIONS.test);
+  const story = await askYesNo(QUESTIONS.story);
 
   return { name, test, story };
+}
+
+/** A name from the command line skips the questions; without it, the user is asked. */
+export function getOptions(nameArgument, componentsDir) {
+  if (nameArgument) {
+    return { name: nameArgument, ...DEFAULT_FILES };
+  }
+
+  return askOptions(componentsDir);
 }

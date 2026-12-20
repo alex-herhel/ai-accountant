@@ -2,9 +2,9 @@
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, expect, test, vi } from "vitest";
-import { INVALID_ANSWER_MESSAGE, INVALID_NAME_MESSAGE, QUESTIONS } from "./constants.mjs";
-import { askName, askOptions, askTypedYesNo } from "./prompts.mjs";
+import { beforeEach, expect, test } from "vitest";
+import { INVALID_NAME_MESSAGE } from "./constants.mjs";
+import { getOptions, validateName } from "./prompts.mjs";
 
 let componentsDir;
 
@@ -13,58 +13,28 @@ beforeEach(() => {
   componentsDir = mkdtempSync(prefix);
 });
 
-/** Answers the questions in order, like a user typing them. */
-function answerWith(...answers) {
-  return vi.fn(async () => answers.shift() ?? "");
-}
-
-test("asks for the name, the test, and the story", async () => {
-  const io = { askText: answerWith("text-field"), askYesNo: vi.fn(async () => false) };
-
-  const options = await askOptions(io, componentsDir, vi.fn());
-  expect(options).toEqual({ name: "text-field", test: false, story: false });
-  expect(io.askYesNo.mock.calls).toEqual([[QUESTIONS.test], [QUESTIONS.story]]);
+test("accepts a free kebab-case name", () => {
+  const problem = validateName("text-field", componentsDir);
+  expect(problem).toBeUndefined();
 });
 
-test("asks again until the name is kebab-case", async () => {
-  const ask = answerWith("TextField", "text_field", " text-field ");
-  const report = vi.fn();
+test.each(["", undefined, "TextField", "text_field"])(
+  "explains why %j is not kebab-case",
+  (name) => {
+    const problem = validateName(name, componentsDir);
+    expect(problem).toBe(INVALID_NAME_MESSAGE);
+  },
+);
 
-  const name = await askName(ask, componentsDir, report);
-  expect(name).toBe("text-field");
-  expect(report).toHaveBeenCalledTimes(2);
-  expect(report).toHaveBeenCalledWith(INVALID_NAME_MESSAGE);
-});
-
-test("asks again when the component already exists", async () => {
+test("explains that the component already exists", () => {
   const existingDir = path.join(componentsDir, "button");
   mkdirSync(existingDir);
-  const ask = answerWith("button", "icon-button");
-  const report = vi.fn();
 
-  const name = await askName(ask, componentsDir, report);
-  expect(name).toBe("icon-button");
-  expect(report.mock.calls[0][0]).toContain("already exists");
+  const problem = validateName("button", componentsDir);
+  expect(problem).toContain("already exists");
 });
 
-test.each([
-  ["", true],
-  ["Y", true],
-  ["yes", true],
-  ["n", false],
-  [" NO ", false],
-])("understands the answer %j", async (answer, expected) => {
-  const ask = answerWith(answer);
-
-  const result = await askTypedYesNo(ask, QUESTIONS.test, vi.fn());
-  expect(result).toBe(expected);
-});
-
-test("asks again after an unclear answer", async () => {
-  const ask = answerWith("maybe", "n");
-  const report = vi.fn();
-
-  const result = await askTypedYesNo(ask, QUESTIONS.test, report);
-  expect(result).toBe(false);
-  expect(report).toHaveBeenCalledWith(INVALID_ANSWER_MESSAGE);
+test("creates the test and the story without questions when a name is passed", async () => {
+  const options = await getOptions("text-field", componentsDir);
+  expect(options).toEqual({ name: "text-field", test: true, story: true });
 });

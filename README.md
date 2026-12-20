@@ -62,7 +62,7 @@ Run the commands for the frontend and components from the repository root:
 | Command | Purpose |
 | --- | --- |
 | `npm run storybook` | Show all components at http://localhost:6006 |
-| `npm run new:package` | Create a component package: answer the questions, then run `npm install` |
+| `npm run new:package` | Create a component package: answer the questions, then run `npm install`. With a name, `npm run new:package -- <name>` asks nothing |
 | `npm test` | Run frontend and component tests |
 | `npm run format:check`, `npm run typecheck`, `npm run lint` | Check the code |
 

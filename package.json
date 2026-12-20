@@ -21,6 +21,7 @@
     "new:package": "node scripts/new-package/new-package.mjs"
   },
   "devDependencies": {
+    "@clack/prompts": "^1.9.0",
     "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/postcss": "^4.1.0",
     "@testing-library/react": "^16.3.3",
