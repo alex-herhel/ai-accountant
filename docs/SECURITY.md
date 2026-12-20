@@ -8,7 +8,7 @@ Use synthetic invoices and financial records only. Never commit real financial d
 
 ## API and permissions
 
-Validate all external input, authenticate users, and authorize every operation on the backend. Enforce access at the resource and tool boundary; UI hiding is not authorization. Use least privilege for service and provider credentials. Do not log secrets or unnecessary document contents.
+Authentication is part of the first backend phase, not a later add-on. Use application-managed accounts, Argon2 password hashing, and signed bearer access tokens with a 15-minute expiry. Do not provide public registration in the initial slice. A local demo account is created by an explicit seed command that reads its password from the environment; never store that password or signing secrets in source control, and never log plaintext passwords. Validate all external input and authorize every operation on the backend. Enforce access at the resource and tool boundary; UI hiding is not authorization. Use least privilege for service and provider credentials. Do not log secrets or unnecessary document contents.
 
 ## LLM and tool security
 

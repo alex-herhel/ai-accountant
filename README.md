@@ -21,7 +21,7 @@ Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and TanStack Query; Python 
 
 ## Status
 
-Phase 1 (foundation) documentation is prepared for review. This repository currently contains project documentation only; application behavior described here is planned, not implemented. Begin Phase 2 after review and merge of the foundation changes.
+Phase 1 (foundation) is merged. Phase 2 backend and database work is in progress on `feat/major/backend-database-foundation`; the current slice includes an authenticated FastAPI API, PostgreSQL persistence, and local Docker Compose infrastructure.
 
 ## Roadmap
 
