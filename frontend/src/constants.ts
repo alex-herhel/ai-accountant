@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
     const query = new URLSearchParams({ filename });
     return `/documents?${query}`;
   },
+  extraction: (documentId: string) => `/documents/${documentId}/extraction`,
   invoice: (id: string) => {
     // The id comes from the address bar, so it must not change the path.
     const encodedId = encodeURIComponent(id);

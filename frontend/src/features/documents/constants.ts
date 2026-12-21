@@ -16,6 +16,16 @@ export const UPLOAD_ERROR_MESSAGES: Record<number, string> = {
   422: NOT_A_PDF_MESSAGE,
 };
 
+export const EXTRACTION_FAILED_MESSAGE = "Could not extract the fields. Check the API connection.";
+
+// 503: the AI service is down or has no API key; 502: it gave no usable answer for this file.
+export const EXTRACTION_ERROR_MESSAGES: Record<number, string> = {
+  502: "The AI service could not read this document. See the API log for details.",
+  503: "The AI service is not available. Try again later.",
+};
+
+export const UPLOADED_STATUS = "uploaded";
+
 export const STATUS_LABELS: Record<DocumentStatus, string> = {
   uploaded: "Uploaded",
   extracted: "Extracted",

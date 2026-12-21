@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@ai-accountant/app-shell": "*",
+    "@ai-accountant/button": "*",
     "@ai-accountant/document-table": "*",
     "@ai-accountant/empty-state": "*",
     "@ai-accountant/file-upload-field": "*",
