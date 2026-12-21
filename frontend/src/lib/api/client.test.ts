@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { api, ApiError, isUnauthorized } from "./client";
+import { api, ApiError, apiFile, isUnauthorized } from "./client";
 
 function mockResponse(status: number, body: unknown) {
   const response = Response.json(body, { status });
@@ -58,4 +58,15 @@ test("recognizes only a 401 as unauthorized", () => {
   const unavailable = new ApiError(503);
   expect(isUnauthorized(unauthorized)).toBe(true);
   expect(isUnauthorized(unavailable)).toBe(false);
+});
+
+test("loads a file with the token", async () => {
+  const response = new Response("%PDF-1.4", { headers: { "Content-Type": "application/pdf" } });
+  const fetchMock = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal("fetch", fetchMock);
+
+  const file = await apiFile("/documents/1/content", "synthetic-token");
+  const init = fetchMock.mock.calls[0][1];
+  expect(await file.text()).toBe("%PDF-1.4");
+  expect(init.headers.get("Authorization")).toBe("Bearer synthetic-token");
 });
