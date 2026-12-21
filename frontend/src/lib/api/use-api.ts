@@ -7,11 +7,11 @@ import { api, ApiError, isUnauthorized } from "./client";
 import { clearToken, getToken } from "./session";
 
 /**
- * Loads an authenticated GET endpoint; redirects to the login page when there is no valid session.
+ * Loads an authenticated GET endpoint, as JSON or with another `load`, such as `apiFile`; redirects to the login page when there is no valid session.
  * `errorStatus` is the HTTP status of a failed request, or null when the API was not reached.
  * `reload` requests the data again, for example after a change; the old data stays shown meanwhile.
  */
-export function useApi<T>(path: string) {
+export function useApi<T>(path: string, load: (path: string, token: string) => Promise<T> = api) {
   const router = useRouter();
   const [data, setData] = useState<T | null>(null);
   const [failed, setFailed] = useState(false);
@@ -49,14 +49,14 @@ export function useApi<T>(path: string) {
       if (error instanceof ApiError) setErrorStatus(error.status);
     }
 
-    const request = api<T>(path, token);
+    const request = load(path, token);
     void request.then(handleData, handleError);
 
     return () => {
       active = false;
     };
     // reloadCount is not read, but its change starts a new request.
-  }, [path, router, reloadCount]);
+  }, [path, load, router, reloadCount]);
 
   return { data, failed, errorStatus, reload };
 }

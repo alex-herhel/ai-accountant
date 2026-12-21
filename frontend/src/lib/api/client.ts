@@ -13,7 +13,7 @@ export function isUnauthorized(error: unknown) {
 }
 
 // Next.js proxies /api/* to the backend; see next.config.ts.
-export async function api<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
+async function request(path: string, token?: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
   // A file upload names its own type; everything else is JSON.
   if (!headers.has("Content-Type")) {
@@ -29,5 +29,16 @@ export async function api<T>(path: string, token?: string, init?: RequestInit): 
     throw new ApiError(response.status);
   }
 
+  return response;
+}
+
+export async function api<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
+  const response = await request(path, token, init);
   return response.json();
+}
+
+/** Loads a file, such as an uploaded PDF, that needs the session token. */
+export async function apiFile(path: string, token: string): Promise<Blob> {
+  const response = await request(path, token);
+  return response.blob();
 }

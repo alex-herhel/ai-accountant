@@ -83,3 +83,13 @@ test("requests the data again on reload", async () => {
   await waitFor(() => expect(result.current.data).toEqual(["first", "second"]));
   expect(api).toHaveBeenCalledTimes(2);
 });
+
+test("loads with the given loader", async () => {
+  saveToken("synthetic-token");
+  const load = vi.fn().mockResolvedValue("file");
+
+  const { result } = renderHook(() => useApi("/documents/1/content", load));
+  await waitFor(() => expect(result.current.data).toBe("file"));
+  expect(load).toHaveBeenCalledWith("/documents/1/content", "synthetic-token");
+  expect(api).not.toHaveBeenCalled();
+});
