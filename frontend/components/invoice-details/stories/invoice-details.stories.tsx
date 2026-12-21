@@ -17,6 +17,7 @@ export const Default: Story = {
       subtotal: "€1,000.00",
       tax: "€190.00",
       total: "€1,190.00",
+      category: "Cloud & hosting",
       status: "Recorded",
     },
   },

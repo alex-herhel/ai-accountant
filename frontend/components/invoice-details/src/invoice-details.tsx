@@ -28,6 +28,7 @@ export function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
             <DetailRow label={LABELS.invoiceNumber} value={invoice.invoiceNumber} />
             <DetailRow label={LABELS.issueDate} value={invoice.issueDate} />
             <DetailRow label={LABELS.currency} value={invoice.currency} />
+            <DetailRow label={LABELS.category} value={invoice.category} />
           </div>
         </Panel>
 

@@ -38,6 +38,11 @@ test("formats every amount of the details", () => {
   expect([subtotal, tax, total]).toEqual(["€1,000.00", "€190.00", "€1,190.00"]);
 });
 
+test("shows the category label in the details", () => {
+  const { category } = buildInvoiceDetails(INVOICE);
+  expect(category).toBe("Cloud & hosting");
+});
+
 test("does not add amounts in different currencies", () => {
   const dollarInvoice = { ...INVOICE, currency: "USD", total: "20.00" };
   const totals = getTotalsByCurrency([INVOICE, dollarInvoice, INVOICE]);
