@@ -8,4 +8,6 @@ export type Invoice = {
   subtotal: string;
   tax: string;
   total: string;
+  /** Null for invoices created before categories existed. */
+  category: string | null;
 };

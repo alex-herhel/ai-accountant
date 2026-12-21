@@ -8,5 +8,6 @@ export const REQUIRED_FIELDS: (keyof InvoiceRowData)[] = [
   "invoiceNumber",
   "issueDate",
   "total",
+  "category",
   "status",
 ];

@@ -10,6 +10,7 @@ const INVOICE = {
   invoiceNumber: "S-100",
   issueDate: "2026-11-05",
   total: "€1,190.00",
+  category: "Cloud & hosting",
   status: "Recorded",
 };
 

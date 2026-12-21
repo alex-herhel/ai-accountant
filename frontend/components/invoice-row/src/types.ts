@@ -7,6 +7,7 @@ export type InvoiceRowData = {
   invoiceNumber: string;
   issueDate: string;
   total: string;
+  category: string;
   status: string;
 };
 
