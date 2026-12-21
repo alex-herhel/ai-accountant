@@ -9,6 +9,7 @@ from app.auth.models import User
 from app.core.constants import (
     AMOUNT_DECIMAL_PLACES,
     AMOUNT_MAX_DIGITS,
+    CATEGORY_MAX_LENGTH,
     CURRENCY_CODE_LENGTH,
     INVOICE_NUMBER_MAX_LENGTH,
     SUPPLIER_MAX_LENGTH,
@@ -34,4 +35,6 @@ class Invoice(Base):
     subtotal: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
     tax: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
     total: Mapped[Decimal] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
+    # Empty for invoices created before categories existed.
+    category: Mapped[str | None] = mapped_column(String(CATEGORY_MAX_LENGTH))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -64,6 +64,21 @@ def test_malformed_invoice_id_is_rejected(client):
     assert response.status_code == 422
 
 
+def test_category_is_saved(client):
+    response = client.post("/invoices", json=INVOICE | {"category": "software"})
+    assert response.json()["category"] == "software"
+
+
+def test_category_is_optional(client):
+    response = client.post("/invoices", json=INVOICE)
+    assert response.json()["category"] is None
+
+
+def test_unknown_category_is_rejected(client):
+    response = client.post("/invoices", json=INVOICE | {"category": "snacks"})
+    assert response.status_code == 422
+
+
 def test_currency_is_saved_in_upper_case(client):
     response = client.post("/invoices", json=INVOICE | {"currency": "usd"})
     assert response.json()["currency"] == "USD"

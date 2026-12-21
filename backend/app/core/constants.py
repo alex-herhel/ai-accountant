@@ -8,3 +8,6 @@ CURRENCY_CODE_LENGTH = 3
 
 AMOUNT_MAX_DIGITS = 12
 AMOUNT_DECIMAL_PLACES = 2
+
+# Longest expense category id with room to add more.
+CATEGORY_MAX_LENGTH = 32

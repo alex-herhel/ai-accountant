@@ -24,6 +24,18 @@ from app.invoices.constants import (
 )
 
 Amount = Annotated[Decimal, Field(ge=0, max_digits=AMOUNT_MAX_DIGITS, decimal_places=AMOUNT_DECIMAL_PLACES)]
+# The fixed list of expense categories; "other" is for anything that fits none of them.
+ExpenseCategory = Literal[
+    "software",
+    "cloud_hosting",
+    "office_supplies",
+    "travel",
+    "shipping",
+    "professional_services",
+    "marketing",
+    "utilities",
+    "other",
+]
 InvoiceField = Literal["supplier", "invoice_number", "issue_date", "currency", "subtotal", "tax", "total"]
 
 
@@ -39,6 +51,7 @@ class InvoiceResponse(BaseModel):
     subtotal: Decimal
     tax: Decimal
     total: Decimal
+    category: ExpenseCategory | None
 
 
 class InvoiceCreate(BaseModel):
@@ -49,6 +62,8 @@ class InvoiceCreate(BaseModel):
     subtotal: Amount
     tax: Amount
     total: Amount
+    # Optional until the review page sends it; invoices created before categories have none.
+    category: ExpenseCategory | None = None
 
     @field_validator("currency")
     @classmethod
