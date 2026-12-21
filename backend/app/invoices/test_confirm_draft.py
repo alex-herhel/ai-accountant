@@ -79,6 +79,23 @@ def test_confirmed_invoice_is_created_from_the_reviewed_fields(client, document_
     assert listed.json() == [invoice]
 
 
+def test_draft_shows_a_category_suggestion(client, document_id):
+    response = client.get(f"/documents/{document_id}/extraction")
+    suggestion = response.json()["category_suggestion"]
+    assert suggestion == {"category": "other", "confidence": 0.0, "source": "none", "needs_review": True}
+
+
+def test_suggestion_is_kept_next_to_the_chosen_category(client, document_id, session_factory):
+    client.post("/invoices", json=REVIEWED | {"supplier": "Synthetic Supplies", "category": "software"})
+
+    confirmed = confirm(client, document_id, REVIEWED | {"category": "office_supplies"}).json()
+    with session_factory() as db:
+        invoice = db.get(Invoice, UUID(confirmed["id"]))
+    assert invoice.category == "office_supplies"
+    assert (invoice.suggested_category, invoice.category_source) == ("software", "history")
+    assert invoice.category_confidence == Decimal("0.95")
+
+
 def test_model_values_stay_unchanged(client, document_id):
     confirm(client, document_id)
 

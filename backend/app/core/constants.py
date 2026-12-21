@@ -11,3 +11,7 @@ AMOUNT_DECIMAL_PLACES = 2
 
 # Longest expense category id with room to add more.
 CATEGORY_MAX_LENGTH = 32
+CATEGORY_SOURCE_MAX_LENGTH = 16
+# A confidence from 0.00 to 1.00.
+CONFIDENCE_DIGITS = 3
+CONFIDENCE_DECIMAL_PLACES = 2

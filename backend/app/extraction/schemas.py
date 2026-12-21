@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.categories.schemas import CategorySuggestion
 from app.checks.schemas import DraftWarning
 from app.invoices.schemas import InvoiceDraft, InvoiceField
 
@@ -31,5 +32,6 @@ class ExtractionResponse(InvoiceDraft):
     document_id: UUID
     issues: dict[str, str]
     warnings: list[DraftWarning]
+    category_suggestion: CategorySuggestion
     model: str
     created_at: datetime

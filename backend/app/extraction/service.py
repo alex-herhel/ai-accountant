@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.categories.service import suggest_category
 from app.checks.service import check_draft
 from app.documents import storage
 from app.documents.models import Document
@@ -80,11 +81,13 @@ def build_response(extraction: Extraction, owner_id: UUID, db: Session) -> Extra
     # Checked on every read, so a duplicate recorded after the extraction is also reported.
     invoices = list_invoices(owner_id, db)
     warnings = check_draft(draft, invoices, today)
+    category_suggestion = suggest_category(draft.supplier, owner_id, db)
     return ExtractionResponse(
         **fields,
         document_id=extraction.document_id,
         issues=extraction.issues,
         warnings=warnings,
+        category_suggestion=category_suggestion,
         model=extraction.model,
         created_at=extraction.created_at,
     )
