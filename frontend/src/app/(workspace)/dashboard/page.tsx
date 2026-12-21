@@ -1,6 +1,5 @@
 "use client";
 
-import { CardGrid } from "@ai-accountant/card-grid";
 import { EmptyState } from "@ai-accountant/empty-state";
 import { InvoiceTable } from "@ai-accountant/invoice-table";
 import { InvoiceTotals } from "@ai-accountant/invoice-totals";
@@ -21,6 +20,7 @@ import {
   VIEW_ALL_INVOICES_LABEL,
   VIEW_INVOICES_LABEL,
 } from "./constants";
+import { styles } from "./styles";
 
 const viewInvoicesLink = (
   <Link href={ROUTES.invoices} variant="button">
@@ -41,13 +41,13 @@ export default function DashboardPage() {
     <>
       <PageHeader {...HEADER} action={viewInvoicesLink} />
 
-      <CardGrid>
+      <section className={styles.cards}>
         <SummaryCard {...CARDS.count}>{invoices?.length ?? EMPTY_VALUE}</SummaryCard>
         <SummaryCard {...CARDS.totals}>
           <InvoiceTotals totals={totals} />
         </SummaryCard>
         <SummaryCard {...CARDS.review}>{EMPTY_VALUE}</SummaryCard>
-      </CardGrid>
+      </section>
 
       <Panel title={RECENT_INVOICES_TITLE} aside={viewAllInvoicesLink}>
         {rows ? <InvoiceTable invoices={rows} /> : <EmptyState message={statusMessage} />}

@@ -79,7 +79,7 @@ Write code that a person can read once and understand.
 
 2. **No values that need context to understand.** Move numbers, strings used in comparisons, and all interface text to constants in a separate file. Exceptions: `0`, `1`, an empty string, `null`/`None`, and test data inside tests.
 3. **One folder per business area.** Do not collect unrelated files in one folder.
-4. **One component per file and per package** in `frontend/components/`, with its own styles, types, story, and test. Create it with `npm run new:package`, which asks for the name and the optional files, then run `npm install`; or create it by hand with the same structure. Components never request data: they receive it through props. Style them with Tailwind CSS. A component checks its required props at runtime, because data from the API is not checked by TypeScript: when a required value is missing or empty, it returns `null`. Its tests cover both the happy path and every missing required prop.
+4. **One component per file and per package** in `frontend/components/`. A component has its own markup or behavior: a single wrapper element used in one place stays in the page. with its own styles, types, story, and test. Create it with `npm run new:package`, which asks for the name and the optional files, then run `npm install`; or create it by hand with the same structure. Components never request data: they receive it through props. Style them with Tailwind CSS. A component checks its required props at runtime, because data from the API is not checked by TypeScript: when a required value is missing or empty, it returns `null`. Its tests cover both the happy path and every missing required prop.
 5. **Thin routes.** A route accepts the request and returns the response; the logic lives in `service.py`.
 6. **One function does one thing.** If describing it needs the word "and", split it. Aim for at most 20 lines per function and 150 per file; a longer one is fine when it is still easy to read.
 7. **Return early.** When something required is missing or invalid, leave the function first, then do the main work without nested conditions.
@@ -92,7 +92,7 @@ Write code that a person can read once and understand.
 
 - Keep constants and types in separate files next to the code that uses them. Move one towards the root only when several files need it.
 - Components: `constants.ts`, `types.ts`, and `styles.ts` in the package `src/` folder.
-- Frontend: `constants.ts` and `types.ts` in a page or feature folder.
+- Frontend: `constants.ts` and `types.ts` in a page or feature folder. A page may also have `styles.ts` for its own layout, such as a grid around components.
 - Backend: `constants.py`, `models.py`, and `schemas.py` in each business folder; shared constants go in `core/constants.py`.
 - Keep literal values in Alembic migrations: they are a historical snapshot and must not follow later constant changes.
 
