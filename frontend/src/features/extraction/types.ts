@@ -37,7 +37,8 @@ export type Extraction = Record<InvoiceField, string | null> & {
   document_id: string;
   issues: Partial<Record<InvoiceField, IssueCode>>;
   warnings: DraftWarning[];
-  category_suggestion: CategorySuggestion;
+  // Missing from an API older than category suggestions.
+  category_suggestion?: CategorySuggestion | null;
   model: string;
   created_at: string;
 };

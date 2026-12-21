@@ -16,6 +16,7 @@ import {
   buildDraftValues,
   buildFieldNotes,
   buildWarningItems,
+  getCategorySuggestion,
 } from "@/features/extraction/build-review";
 import {
   CATEGORY_LABEL,
@@ -78,7 +79,7 @@ export default function ReviewDraftPage() {
   const warnings = buildWarningItems(extraction);
   const pdfMessage = pdf.failed ? PDF_LOAD_ERROR_MESSAGE : PDF_LOADING_MESSAGE;
 
-  const suggestion = extraction.category_suggestion;
+  const suggestion = getCategorySuggestion(extraction);
   const canConfirm = Boolean(values.category) && !confirmation.confirming;
 
   function changeField(field: keyof DraftValues, value: string) {
