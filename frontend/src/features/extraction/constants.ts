@@ -1,4 +1,10 @@
-import type { CategorySource, ExpenseCategory, InvoiceField, IssueCode } from "./types";
+import type {
+  CategorySource,
+  CategorySuggestion,
+  ExpenseCategory,
+  InvoiceField,
+  IssueCode,
+} from "./types";
 
 export const DRAFT_FIELDS: { name: InvoiceField; label: string }[] = [
   { name: "supplier", label: "Supplier" },
@@ -29,6 +35,14 @@ export const CATEGORY_SOURCE_TEXTS: Record<CategorySource, string> = {
   rule: "Suggested by a keyword in the supplier name",
   model: "Suggested by the AI model",
   none: "No suggestion for this supplier",
+};
+
+// Used when the API sends no usable suggestion: nothing is preselected and the user chooses.
+export const NO_CATEGORY_SUGGESTION: CategorySuggestion = {
+  category: "other",
+  confidence: 0,
+  source: "none",
+  needs_review: true,
 };
 
 export const CATEGORY_REVIEW_MESSAGE = "The suggestion is unsure. Choose the category yourself.";

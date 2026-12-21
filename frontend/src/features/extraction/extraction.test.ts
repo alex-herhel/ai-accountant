@@ -5,6 +5,7 @@ import {
   buildDraftValues,
   buildFieldNotes,
   buildWarningItems,
+  getCategorySuggestion,
 } from "./build-review";
 import type { Extraction } from "./types";
 
@@ -77,7 +78,7 @@ test("starts with a confident suggested category", () => {
 });
 
 test("starts without a category when the suggestion is unsure", () => {
-  const unsure = { ...EXTRACTION.category_suggestion, needs_review: true };
+  const unsure = { ...getCategorySuggestion(EXTRACTION), needs_review: true };
 
   const values = buildDraftValues({ ...EXTRACTION, category_suggestion: unsure });
   expect(values.category).toBe("");
@@ -87,7 +88,8 @@ test("starts without a category when the suggestion is unsure", () => {
 });
 
 test("describes where the suggestion came from", () => {
-  const hint = buildCategoryHint(EXTRACTION.category_suggestion);
+  const suggestion = getCategorySuggestion(EXTRACTION);
+  const hint = buildCategoryHint(suggestion);
   expect(hint).toBe("Suggested by a keyword in the supplier name: Shipping · 85%");
 });
 
@@ -99,4 +101,24 @@ test("says when there is no suggestion", () => {
     needs_review: true,
   };
   expect(buildCategoryHint(none)).toBe("No suggestion for this supplier");
+});
+
+test.each([
+  ["missing", undefined],
+  ["empty", null],
+  [
+    "an unknown category",
+    { category: "snacks", confidence: 0.9, source: "rule", needs_review: false },
+  ],
+  ["no confidence", { category: "travel", source: "rule", needs_review: false }],
+])("asks for a choice when the suggestion is %s", (_case, suggestion) => {
+  const extraction = { ...EXTRACTION, category_suggestion: suggestion } as Extraction;
+
+  expect(getCategorySuggestion(extraction)).toEqual({
+    category: "other",
+    confidence: 0,
+    source: "none",
+    needs_review: true,
+  });
+  expect(buildDraftValues(extraction).category).toBe("");
 });
