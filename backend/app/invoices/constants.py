@@ -6,3 +6,6 @@ INVALID_CURRENCY_MESSAGE = "currency must contain three letters"
 TOTAL_MISMATCH_MESSAGE = "total must equal subtotal plus tax"
 INVALID_DATE_MESSAGE = "date must be YYYY-MM-DD"
 INVALID_AMOUNT_MESSAGE = "amount must be a plain decimal number"
+
+DRAFT_REQUIRED_MESSAGE = "Extract the document fields before confirming the invoice"
+ALREADY_CONFIRMED_MESSAGE = "An invoice was already created from this document"

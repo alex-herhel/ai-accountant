@@ -31,6 +31,7 @@ class InvoiceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    document_id: UUID | None
     supplier: str
     invoice_number: str
     issue_date: date

@@ -5,8 +5,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.documents import storage
-from app.documents.constants import DOCUMENT_NOT_FOUND_MESSAGE
+from app.documents.constants import (
+    CONFIRMED_STATUS,
+    DOCUMENT_NOT_FOUND_MESSAGE,
+    EXTRACTED_STATUS,
+    UPLOADED_STATUS,
+)
 from app.documents.models import Document
+from app.documents.schemas import DocumentResponse, DocumentStatus
+from app.extraction.models import Extraction
+from app.invoices.models import Invoice
 
 
 def create_document(filename: str, content: bytes, owner_id: UUID, db: Session) -> Document:
@@ -26,11 +34,34 @@ def create_document(filename: str, content: bytes, owner_id: UUID, db: Session) 
     return document
 
 
-def list_documents(owner_id: UUID, db: Session) -> list[Document]:
+def get_status(extraction_id: UUID | None, invoice_id: UUID | None) -> DocumentStatus:
+    if invoice_id is not None:
+        return CONFIRMED_STATUS
+    if extraction_id is not None:
+        return EXTRACTED_STATUS
+    return UPLOADED_STATUS
+
+
+def build_document_response(
+    document: Document, extraction_id: UUID | None, invoice_id: UUID | None
+) -> DocumentResponse:
+    response = DocumentResponse.model_validate(document)
+    response.status = get_status(extraction_id, invoice_id)
+    response.invoice_id = invoice_id
+    return response
+
+
+def list_documents(owner_id: UUID, db: Session) -> list[DocumentResponse]:
     newest_first = Document.created_at.desc()
-    query = select(Document).where(Document.owner_id == owner_id).order_by(newest_first)
-    documents = db.scalars(query)
-    return list(documents)
+    query = (
+        select(Document, Extraction.id, Invoice.id)
+        .outerjoin(Extraction, Extraction.document_id == Document.id)
+        .outerjoin(Invoice, Invoice.document_id == Document.id)
+        .where(Document.owner_id == owner_id)
+        .order_by(newest_first)
+    )
+    rows = db.execute(query)
+    return [build_document_response(*row) for row in rows]
 
 
 def get_document(document_id: UUID, owner_id: UUID, db: Session) -> Document:
