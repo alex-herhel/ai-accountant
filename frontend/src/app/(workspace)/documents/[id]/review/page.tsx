@@ -1,12 +1,13 @@
 "use client";
 
+import { Button } from "@ai-accountant/button";
 import { DraftField } from "@ai-accountant/draft-field";
 import { EmptyState } from "@ai-accountant/empty-state";
 import { Link } from "@ai-accountant/link";
 import { PageHeader } from "@ai-accountant/page-header";
 import { WarningList } from "@ai-accountant/warning-list";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { ROUTES } from "@/constants";
 import {
   buildDraftValues,
@@ -20,10 +21,14 @@ import {
   EXTRACTION_NOT_FOUND_MESSAGE,
 } from "@/features/extraction/constants";
 import type { DraftValues, InvoiceField } from "@/features/extraction/types";
+import { useConfirmDraft } from "@/features/extraction/use-confirm-draft";
 import { useDocumentPdf } from "@/features/extraction/use-document-pdf";
 import { useExtraction } from "@/features/extraction/use-extraction";
 import {
   BACK_LABEL,
+  CONFIRM_LABEL,
+  CONFIRM_NOTE,
+  CONFIRMING_LABEL,
   HEADER,
   PDF_LOAD_ERROR_MESSAGE,
   PDF_LOADING_MESSAGE,
@@ -35,6 +40,7 @@ export default function ReviewDraftPage() {
   const { id } = useParams<{ id: string }>();
   const { extraction, failed, notFound } = useExtraction(id);
   const pdf = useDocumentPdf(id);
+  const confirmation = useConfirmDraft(id);
   // Null until the user edits a field; the draft values are shown before that.
   const [editedValues, setEditedValues] = useState<DraftValues | null>(null);
 
@@ -70,6 +76,11 @@ export default function ReviewDraftPage() {
     setEditedValues({ ...values, [field]: value });
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void confirmation.confirm(values);
+  }
+
   return (
     <>
       {back}
@@ -82,7 +93,7 @@ export default function ReviewDraftPage() {
           <EmptyState message={pdfMessage} />
         )}
 
-        <div className={styles.form}>
+        <form className={styles.form} onSubmit={submit}>
           <WarningList warnings={warnings} />
 
           {DRAFT_FIELDS.map((field) => (
@@ -95,7 +106,19 @@ export default function ReviewDraftPage() {
               onChange={(value) => changeField(field.name, value)}
             />
           ))}
-        </div>
+
+          <div className={styles.confirm}>
+            <p className={styles.note}>{CONFIRM_NOTE}</p>
+            <Button type="submit" disabled={confirmation.confirming}>
+              {confirmation.confirming ? CONFIRMING_LABEL : CONFIRM_LABEL}
+            </Button>
+            {confirmation.error && (
+              <p className={styles.error} role="alert">
+                {confirmation.error}
+              </p>
+            )}
+          </div>
+        </form>
       </div>
     </>
   );

@@ -4,6 +4,11 @@ export const HEADER = {
   description: "Compare the extracted fields with the PDF and correct them.",
 };
 
+export const CONFIRM_LABEL = "Confirm invoice";
+export const CONFIRMING_LABEL = "Creating the invoice…";
+export const CONFIRM_NOTE =
+  "Confirming creates the invoice from these values. The draft keeps what the model read.";
+
 export const BACK_LABEL = "← Back to documents";
 export const PDF_TITLE = "Uploaded invoice PDF";
 export const PDF_LOADING_MESSAGE = "Loading the PDF…";
