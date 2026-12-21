@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@ai-accountant/app-shell": "*",
+    "@ai-accountant/document-table": "*",
     "@ai-accountant/empty-state": "*",
     "@ai-accountant/invoice-details": "*",
     "@ai-accountant/invoice-row": "*",
