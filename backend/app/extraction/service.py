@@ -33,6 +33,8 @@ def build_extraction(document_id: UUID, message: Message) -> Extraction:
         document_id=document_id,
         **fields,
         issues=validated.issues,
+        category=validated.category,
+        category_confidence=validated.category_confidence,
         model=message.model,
         input_tokens=message.usage.input_tokens,
         output_tokens=message.usage.output_tokens,
@@ -81,7 +83,7 @@ def build_response(extraction: Extraction, owner_id: UUID, db: Session) -> Extra
     # Checked on every read, so a duplicate recorded after the extraction is also reported.
     invoices = list_invoices(owner_id, db)
     warnings = check_draft(draft, invoices, today)
-    category_suggestion = suggest_category(draft.supplier, owner_id, db)
+    category_suggestion = suggest_category(extraction, owner_id, db)
     return ExtractionResponse(
         **fields,
         document_id=extraction.document_id,

@@ -8,6 +8,7 @@ from app.categories.constants import (
     HISTORY_CONFIDENCE,
     HISTORY_SOURCE,
     KEYWORD_RULES,
+    MODEL_SOURCE,
     NO_SOURCE,
     NO_SUGGESTION_CONFIDENCE,
     REVIEW_THRESHOLD,
@@ -16,6 +17,7 @@ from app.categories.constants import (
 )
 from app.categories.schemas import CategorySource, CategorySuggestion
 from app.checks.duplicates import normalize
+from app.extraction.models import Extraction
 from app.invoices.models import Invoice
 
 
@@ -41,10 +43,19 @@ def find_rule_category(supplier: str) -> str | None:
     return next((category for keyword, category in KEYWORD_RULES if keyword in supplier), None)
 
 
-def suggest_category(supplier: str | None, owner_id: UUID, db: Session) -> CategorySuggestion:
-    normalized = normalize(supplier)
-    if not normalized:
+def suggest_from_model(draft: Extraction) -> CategorySuggestion:
+    if draft.category is None or draft.category_confidence is None:
         return build_suggestion(FALLBACK_CATEGORY, NO_SUGGESTION_CONFIDENCE, NO_SOURCE)
+
+    confidence = float(draft.category_confidence)
+    return build_suggestion(draft.category, confidence, MODEL_SOURCE)
+
+
+def suggest_category(draft: Extraction, owner_id: UUID, db: Session) -> CategorySuggestion:
+    """The user's history first, then keyword rules: both are deterministic; the model comes last."""
+    normalized = normalize(draft.supplier)
+    if not normalized:
+        return suggest_from_model(draft)
 
     history_category = find_supplier_category(normalized, owner_id, db)
     if history_category:
@@ -54,4 +65,4 @@ def suggest_category(supplier: str | None, owner_id: UUID, db: Session) -> Categ
     if rule_category:
         return build_suggestion(rule_category, RULE_CONFIDENCE, RULE_SOURCE)
 
-    return build_suggestion(FALLBACK_CATEGORY, NO_SUGGESTION_CONFIDENCE, NO_SOURCE)
+    return suggest_from_model(draft)

@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from app.categories.service import suggest_category
+from app.extraction.models import Extraction
 from app.invoices.models import Invoice
 
 
@@ -26,9 +27,10 @@ def add_invoice(owner_id, supplier, category, session_factory, created_at=None):
         db.add(invoice)
 
 
-def suggest(supplier, owner, session_factory):
+def suggest(supplier, owner, session_factory, category=None, confidence=None):
+    draft = Extraction(supplier=supplier, category=category, category_confidence=confidence)
     with session_factory() as db:
-        return suggest_category(supplier, owner.id, db)
+        return suggest_category(draft, owner.id, db)
 
 
 def test_earlier_choice_for_the_supplier_wins(owner, session_factory):
@@ -83,3 +85,19 @@ def test_unknown_supplier_needs_review(owner, session_factory, supplier):
     suggestion = suggest(supplier, owner, session_factory)
     assert (suggestion.category, suggestion.confidence, suggestion.source) == ("other", 0.0, "none")
     assert suggestion.needs_review is True
+
+
+def test_model_guess_is_used_last(owner, session_factory):
+    suggestion = suggest("Synthetic Studio", owner, session_factory, "marketing", Decimal("0.85"))
+    assert (suggestion.category, suggestion.confidence, suggestion.source) == ("marketing", 0.85, "model")
+    assert suggestion.needs_review is False
+
+
+def test_unsure_model_guess_needs_review(owner, session_factory):
+    suggestion = suggest(None, owner, session_factory, "travel", Decimal("0.40"))
+    assert (suggestion.source, suggestion.needs_review) == ("model", True)
+
+
+def test_rule_beats_the_model_guess(owner, session_factory):
+    suggestion = suggest("Harbor Logistics", owner, session_factory, "travel", Decimal("0.90"))
+    assert (suggestion.category, suggestion.source) == ("shipping", "rule")

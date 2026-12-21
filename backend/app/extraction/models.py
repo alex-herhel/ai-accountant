@@ -8,6 +8,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.constants import (
     AMOUNT_DECIMAL_PLACES,
     AMOUNT_MAX_DIGITS,
+    CATEGORY_MAX_LENGTH,
+    CONFIDENCE_DECIMAL_PLACES,
+    CONFIDENCE_DIGITS,
     CURRENCY_CODE_LENGTH,
     INVOICE_NUMBER_MAX_LENGTH,
     SUPPLIER_MAX_LENGTH,
@@ -34,6 +37,11 @@ class Extraction(Base):
     tax: Mapped[Decimal | None] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
     total: Mapped[Decimal | None] = mapped_column(Numeric(AMOUNT_MAX_DIGITS, AMOUNT_DECIMAL_PLACES))
     issues: Mapped[dict[str, str]] = mapped_column(JSON)
+    # The model's own category guess; history and rules take precedence over it.
+    category: Mapped[str | None] = mapped_column(String(CATEGORY_MAX_LENGTH))
+    category_confidence: Mapped[Decimal | None] = mapped_column(
+        Numeric(CONFIDENCE_DIGITS, CONFIDENCE_DECIMAL_PLACES)
+    )
     model: Mapped[str] = mapped_column(String(MODEL_ID_MAX_LENGTH))
     input_tokens: Mapped[int] = mapped_column(Integer)
     output_tokens: Mapped[int] = mapped_column(Integer)

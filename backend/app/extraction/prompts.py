@@ -16,5 +16,11 @@ Formats:
 - currency: three-letter ISO 4217 code.
 - subtotal (before tax), tax, total (including tax): digits with a dot as the decimal separator, \
 without currency signs or thousands separators, for example 1234.50.
+
+Expense category, a suggestion for the accountant, not a stated value:
+- category: what was bought, judged only from the document: software, cloud_hosting, \
+office_supplies, travel, shipping, professional_services, marketing, utilities, or other.
+- category_confidence: how sure you are that the category is right, from 0 to 1.
+- If the document does not show what was bought, return null for both.
 """
 EXTRACTION_USER_PROMPT = "Extract the invoice fields from this document."

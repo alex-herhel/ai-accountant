@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from app.invoices.schemas import ExpenseCategory
 
-CategorySource = Literal["history", "rule", "none"]
+CategorySource = Literal["history", "rule", "model", "none"]
 
 
 class CategorySuggestion(BaseModel):

@@ -79,7 +79,7 @@ def test_request_contains_the_pdf_and_a_strict_schema(client, claude, url):
     assert request["model"] == settings.extraction_model
     assert document["source"]["media_type"] == "application/pdf"
     assert schema["additionalProperties"] is False
-    assert set(schema["required"]) == {*FIELDS, "ambiguous_fields"}
+    assert set(schema["required"]) == {*FIELDS, "ambiguous_fields", "category", "category_confidence"}
 
 
 @pytest.mark.parametrize(
@@ -105,6 +105,44 @@ def test_unusable_field_is_empty_with_a_reason(client, claude, url, changes, iss
     unusable_fields = dict.fromkeys(issues)
     assert response.json()["issues"] == issues
     assert get_fields(response) == FIELDS | unusable_fields
+
+
+def test_model_category_guess_is_suggested(client, claude, url):
+    response = client.post(url)
+    suggestion = response.json()["category_suggestion"]
+    expected = {"category": "office_supplies", "confidence": 0.7, "source": "model", "needs_review": True}
+    assert suggestion == expected
+
+
+def test_model_confidence_is_capped(client, claude, url):
+    claude.answer(category_confidence=0.99)
+
+    response = client.post(url)
+    assert response.json()["category_suggestion"]["confidence"] == 0.9
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"category_confidence": 1.5},
+        {"category_confidence": -0.1},
+        {"category": None},
+        {"category_confidence": None},
+    ],
+)
+def test_unusable_category_guess_is_dropped(client, claude, url, changes):
+    claude.answer(**changes)
+
+    response = client.post(url)
+    suggestion = response.json()["category_suggestion"]
+    assert (suggestion["category"], suggestion["source"]) == ("other", "none")
+
+
+def test_category_outside_the_list_is_unusable(client, claude, url):
+    claude.answer(category="snacks")
+
+    response = client.post(url)
+    assert response.status_code == 502
 
 
 @pytest.mark.parametrize(

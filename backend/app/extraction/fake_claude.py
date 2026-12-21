@@ -14,6 +14,8 @@ FIELDS = {
     "tax": "190.00",
     "total": "1190.00",
 }
+# The model's category guess; kept apart from FIELDS, which are the invoice fields.
+CATEGORY_GUESS = {"category": "office_supplies", "category_confidence": 0.7}
 ERROR_BODY = {"type": "error", "error": {"type": "synthetic", "message": "synthetic"}}
 
 
@@ -26,7 +28,7 @@ class FakeClaude:
         self.answer()
 
     def answer(self, ambiguous_fields=(), **changes):
-        fields = FIELDS | changes | {"ambiguous_fields": list(ambiguous_fields)}
+        fields = FIELDS | CATEGORY_GUESS | changes | {"ambiguous_fields": list(ambiguous_fields)}
         self.text = json.dumps(fields)
 
     def create_client(self):
