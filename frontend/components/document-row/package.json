@@ -1,0 +1,12 @@
+{
+  "name": "@ai-accountant/document-row",
+  "version": "0.1.0",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-accountant/status-badge": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0"
+  }
+}
