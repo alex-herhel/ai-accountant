@@ -27,3 +27,8 @@ UNSUPPORTED_MEDIA_TYPE_MESSAGE = "Only PDF documents are supported"
 DOCUMENT_TOO_LARGE_MESSAGE = "Document must not be larger than 10 MB"
 INVALID_PDF_MESSAGE = "File is not a complete PDF document"
 DOCUMENT_NOT_FOUND_MESSAGE = "Document not found"
+
+# Where a document is on its way to an invoice.
+UPLOADED_STATUS = "uploaded"
+EXTRACTED_STATUS = "extracted"
+CONFIRMED_STATUS = "confirmed"

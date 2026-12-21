@@ -14,6 +14,7 @@ from app.core.constants import (
     SUPPLIER_MAX_LENGTH,
 )
 from app.core.database import Base
+from app.documents.models import Document
 
 
 class Invoice(Base):
@@ -21,6 +22,11 @@ class Invoice(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey(User.id, ondelete="CASCADE"), index=True)
+    # The source document of a confirmed draft. Unique: one document gives at most one invoice.
+    # The invoice is a financial record, so it stays when its document is deleted.
+    document_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey(Document.id, ondelete="SET NULL"), unique=True, index=True
+    )
     supplier: Mapped[str] = mapped_column(String(SUPPLIER_MAX_LENGTH))
     invoice_number: Mapped[str] = mapped_column(String(INVOICE_NUMBER_MAX_LENGTH))
     issue_date: Mapped[date] = mapped_column(Date)

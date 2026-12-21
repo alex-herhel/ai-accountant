@@ -1,8 +1,13 @@
 from uuid import UUID
 
+from fastapi import HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.documents.models import Document
+from app.extraction.models import Extraction
+from app.invoices.constants import ALREADY_CONFIRMED_MESSAGE, DRAFT_REQUIRED_MESSAGE
 from app.invoices.models import Invoice
 from app.invoices.schemas import InvoiceCreate
 
@@ -21,3 +26,45 @@ def create_invoice(payload: InvoiceCreate, owner_id: UUID, db: Session) -> Invoi
     db.commit()
     db.refresh(invoice)
     return invoice
+
+
+def has_extraction(document_id: UUID, db: Session) -> bool:
+    query = select(Extraction.id).where(Extraction.document_id == document_id)
+    extraction_id = db.scalar(query)
+    return extraction_id is not None
+
+
+def has_invoice(document_id: UUID, db: Session) -> bool:
+    query = select(Invoice.id).where(Invoice.document_id == document_id)
+    invoice_id = db.scalar(query)
+    return invoice_id is not None
+
+
+def save_confirmed_invoice(invoice: Invoice, db: Session) -> Invoice:
+    db.add(invoice)
+    try:
+        db.commit()
+    except IntegrityError:
+        # A parallel request confirmed the same document first.
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, ALREADY_CONFIRMED_MESSAGE)
+
+    db.refresh(invoice)
+    return invoice
+
+
+def confirm_draft(document: Document, payload: InvoiceCreate, db: Session) -> Invoice:
+    """Creates the invoice from the fields the user reviewed.
+
+    The extraction is left unchanged, so what the model proposed stays next to what the user
+    confirmed. Warnings about duplicates or dates do not block: the user has seen them.
+    """
+    if not has_extraction(document.id, db):
+        raise HTTPException(status.HTTP_409_CONFLICT, DRAFT_REQUIRED_MESSAGE)
+
+    if has_invoice(document.id, db):
+        raise HTTPException(status.HTTP_409_CONFLICT, ALREADY_CONFIRMED_MESSAGE)
+
+    fields = payload.model_dump()
+    invoice = Invoice(owner_id=document.owner_id, document_id=document.id, **fields)
+    return save_confirmed_invoice(invoice, db)

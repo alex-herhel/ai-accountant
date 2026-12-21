@@ -23,7 +23,7 @@ def upload_document(filename: PdfFilename, user: CurrentUser, content: UploadedP
 
 
 @router.get("/documents", response_model=list[DocumentResponse])
-def list_documents(user: CurrentUser, db: Database) -> list[Document]:
+def list_documents(user: CurrentUser, db: Database) -> list[DocumentResponse]:
     return service.list_documents(user.id, db)
 
 
