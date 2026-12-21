@@ -4,6 +4,7 @@ export type InvoiceDetailsData = {
   invoiceNumber: string;
   issueDate: string;
   currency: string;
+  category: string;
   subtotal: string;
   tax: string;
   total: string;

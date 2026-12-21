@@ -10,6 +10,7 @@ const INVOICE = {
   subtotal: "€1,000.00",
   tax: "€190.00",
   total: "€1,190.00",
+  category: "Cloud & hosting",
   status: "Recorded",
 };
 
@@ -23,6 +24,11 @@ test("shows the supplier as the page title", () => {
 test("shows each amount next to its label", () => {
   const { container } = render(<InvoiceDetails invoice={INVOICE} />);
   expect(container.textContent).toContain("Subtotal€1,000.00Tax€190.00Total€1,190.00");
+});
+
+test("shows the category next to its label", () => {
+  const { container } = render(<InvoiceDetails invoice={INVOICE} />);
+  expect(container.textContent).toContain("CategoryCloud & hosting");
 });
 
 test("renders nothing without an invoice", () => {
