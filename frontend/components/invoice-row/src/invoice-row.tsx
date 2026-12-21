@@ -26,6 +26,7 @@ export function InvoiceRow({ invoice }: InvoiceRowProps) {
 
       <td className={styles.cell}>{invoice.issueDate}</td>
       <td className={styles.cell}>{invoice.total}</td>
+      <td className={styles.cell}>{invoice.category}</td>
 
       <td className={styles.cell}>
         <StatusBadge label={invoice.status} />

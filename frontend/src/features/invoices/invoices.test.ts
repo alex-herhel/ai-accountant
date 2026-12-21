@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { buildInvoiceDetails } from "./build-invoice-details";
 import { buildInvoiceRow } from "./build-invoice-row";
 import { filterInvoices } from "./filter-invoices";
+import { formatCategory } from "./format-category";
 import { getTotalsByCurrency } from "./get-totals-by-currency";
 import type { Invoice } from "./types";
 
@@ -14,6 +15,7 @@ const INVOICE: Invoice = {
   subtotal: "1000.00",
   tax: "190.00",
   total: "1190.00",
+  category: "cloud_hosting",
 };
 
 test("builds a table row", () => {
@@ -26,6 +28,7 @@ test("builds a table row", () => {
     invoiceNumber: "S-100",
     issueDate: "2026-11-05",
     total: "€1,190.00",
+    category: "Cloud & hosting",
     status: "Recorded",
   });
 });
@@ -56,4 +59,12 @@ test.each([
 ])("finds invoices by %j", (query, count) => {
   const found = filterInvoices([INVOICE], query);
   expect(found).toHaveLength(count);
+});
+
+test.each([
+  ["shipping", "Shipping"],
+  [null, "Uncategorized"],
+  ["snacks", "Uncategorized"],
+])("shows the category %s as %s", (category, label) => {
+  expect(formatCategory(category)).toBe(label);
 });
