@@ -33,9 +33,6 @@ export default function DashboardPage() {
   const { invoices, statusMessage } = useInvoices();
 
   const totals = getTotalsByCurrency(invoices ?? []);
-  const totalLines = totals.map((total) => <div key={total}>{total}</div>);
-  // Amounts in different currencies cannot be added, so each currency has its own line.
-  const shownTotals = totals.length ? totalLines : EMPTY_VALUE;
   const recentInvoices = invoices?.slice(0, RECENT_INVOICES_LIMIT);
   const rows = recentInvoices?.map(buildInvoiceRow);
 
@@ -45,7 +42,10 @@ export default function DashboardPage() {
 
       <section className={styles.cards}>
         <SummaryCard {...CARDS.count}>{invoices?.length ?? EMPTY_VALUE}</SummaryCard>
-        <SummaryCard {...CARDS.totals}>{shownTotals}</SummaryCard>
+        {/* Amounts in different currencies cannot be added, so each currency has its own line. */}
+        <SummaryCard {...CARDS.totals}>
+          {totals.length ? totals.map((total) => <div key={total}>{total}</div>) : EMPTY_VALUE}
+        </SummaryCard>
         <SummaryCard {...CARDS.review}>{EMPTY_VALUE}</SummaryCard>
       </section>
 
