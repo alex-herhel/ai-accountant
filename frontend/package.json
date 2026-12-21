@@ -13,7 +13,6 @@
     "@ai-accountant/invoice-details": "*",
     "@ai-accountant/invoice-row": "*",
     "@ai-accountant/invoice-table": "*",
-    "@ai-accountant/invoice-totals": "*",
     "@ai-accountant/link": "*",
     "@ai-accountant/login-form": "*",
     "@ai-accountant/page-header": "*",
