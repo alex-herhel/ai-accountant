@@ -25,6 +25,7 @@ export const EXTRACTION_ERROR_MESSAGES: Record<number, string> = {
 };
 
 export const UPLOADED_STATUS = "uploaded";
+export const EXTRACTED_STATUS = "extracted";
 
 export const STATUS_LABELS: Record<DocumentStatus, string> = {
   uploaded: "Uploaded",

@@ -43,6 +43,13 @@ test("offers extraction only for an uploaded document", () => {
   expect(buildDocumentItem(extracted).canExtract).toBe(false);
 });
 
+test("links only an extracted document to its review", () => {
+  const extracted = { ...DOCUMENT, status: "extracted" as const };
+
+  expect(buildDocumentItem(extracted).reviewHref).toBe("/documents/1/review");
+  expect(buildDocumentItem(DOCUMENT).reviewHref).toBeNull();
+});
+
 test.each([
   [512, "512 B"],
   [1536, "1.5 KB"],

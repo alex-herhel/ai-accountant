@@ -14,5 +14,6 @@ export const UPLOAD = {
 export const ALL_DOCUMENTS_TITLE = "All documents";
 export const FILE_COUNT_LABELS = { one: "file", many: "files" };
 export const VIEW_INVOICE_LABEL = "View invoice";
+export const REVIEW_LABEL = "Review";
 export const EXTRACT_LABEL = "Extract fields";
 export const EXTRACTING_LABEL = "Extracting…";

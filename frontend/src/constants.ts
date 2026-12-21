@@ -10,9 +10,16 @@ export const API_ENDPOINTS = {
     const query = new URLSearchParams({ filename });
     return `/documents?${query}`;
   },
-  extraction: (documentId: string) => `/documents/${documentId}/extraction`,
+  // Ids can come from the address bar, so they must not change the path.
+  extraction: (documentId: string) => {
+    const encodedId = encodeURIComponent(documentId);
+    return `/documents/${encodedId}/extraction`;
+  },
+  documentContent: (documentId: string) => {
+    const encodedId = encodeURIComponent(documentId);
+    return `/documents/${encodedId}/content`;
+  },
   invoice: (id: string) => {
-    // The id comes from the address bar, so it must not change the path.
     const encodedId = encodeURIComponent(id);
     return `/invoices/${encodedId}`;
   },
@@ -23,4 +30,5 @@ export const ROUTES = {
   dashboard: "/dashboard",
   invoices: "/invoices",
   documents: "/documents",
+  documentReview: (documentId: string) => `/documents/${documentId}/review`,
 } as const;
