@@ -2,7 +2,6 @@
 
 import { EmptyState } from "@ai-accountant/empty-state";
 import { InvoiceTable } from "@ai-accountant/invoice-table";
-import { InvoiceTotals } from "@ai-accountant/invoice-totals";
 import { Link } from "@ai-accountant/link";
 import { PageHeader } from "@ai-accountant/page-header";
 import { Panel } from "@ai-accountant/panel";
@@ -43,8 +42,9 @@ export default function DashboardPage() {
 
       <section className={styles.cards}>
         <SummaryCard {...CARDS.count}>{invoices?.length ?? EMPTY_VALUE}</SummaryCard>
+        {/* Amounts in different currencies cannot be added, so each currency has its own line. */}
         <SummaryCard {...CARDS.totals}>
-          <InvoiceTotals totals={totals} />
+          {totals.length ? totals.map((total) => <div key={total}>{total}</div>) : EMPTY_VALUE}
         </SummaryCard>
         <SummaryCard {...CARDS.review}>{EMPTY_VALUE}</SummaryCard>
       </section>
