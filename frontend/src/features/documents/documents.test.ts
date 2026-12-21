@@ -36,6 +36,13 @@ test("gives no invoice link before the document is confirmed", () => {
   expect(invoiceHref).toBeNull();
 });
 
+test("offers extraction only for an uploaded document", () => {
+  const extracted = { ...DOCUMENT, status: "extracted" as const };
+
+  expect(buildDocumentItem(DOCUMENT).canExtract).toBe(true);
+  expect(buildDocumentItem(extracted).canExtract).toBe(false);
+});
+
 test.each([
   [512, "512 B"],
   [1536, "1.5 KB"],
