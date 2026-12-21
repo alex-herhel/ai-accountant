@@ -5,6 +5,11 @@ export const API_ENDPOINTS = {
   currentUser: "/users/me",
   invoices: "/invoices",
   documents: "/documents",
+  uploadDocument: (filename: string) => {
+    // The API reads the raw PDF body, so the file name travels in the query.
+    const query = new URLSearchParams({ filename });
+    return `/documents?${query}`;
+  },
   invoice: (id: string) => {
     // The id comes from the address bar, so it must not change the path.
     const encodedId = encodeURIComponent(id);

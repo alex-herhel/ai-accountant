@@ -4,6 +4,13 @@ export const HEADER = {
   description: "PDF invoices you uploaded and how far each one got.",
 };
 
+export const UPLOAD = {
+  label: "Upload PDF",
+  uploadingLabel: "Uploading…",
+  // The extension helps pickers that do not know the PDF media type.
+  accept: "application/pdf,.pdf",
+};
+
 export const ALL_DOCUMENTS_TITLE = "All documents";
 export const FILE_COUNT_LABELS = { one: "file", many: "files" };
 export const VIEW_INVOICE_LABEL = "View invoice";

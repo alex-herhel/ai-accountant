@@ -30,6 +30,22 @@ test("sends no authorization without a token", async () => {
   expect(init.headers.has("Authorization")).toBe(false);
 });
 
+test("sends JSON by default", async () => {
+  const fetchMock = mockResponse(200, {});
+
+  await api("/invoices");
+  const init = fetchMock.mock.calls[0][1];
+  expect(init.headers.get("Content-Type")).toBe("application/json");
+});
+
+test("keeps the content type of the caller", async () => {
+  const fetchMock = mockResponse(201, {});
+
+  await api("/documents", "synthetic-token", { headers: { "Content-Type": "application/pdf" } });
+  const init = fetchMock.mock.calls[0][1];
+  expect(init.headers.get("Content-Type")).toBe("application/pdf");
+});
+
 test("fails with the status of an unsuccessful response", async () => {
   mockResponse(503, {});
 
