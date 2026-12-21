@@ -23,7 +23,7 @@ export function DocumentRow({ document, action }: DocumentRowProps) {
       </td>
 
       {/* The cell stays without an action, so every row keeps the same columns. */}
-      <td className={styles.action}>{action}</td>
+      <td className={styles.cell}>{action}</td>
     </tr>
   );
 }
