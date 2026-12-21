@@ -1,0 +1,29 @@
+import type { InvoiceField, IssueCode } from "./types";
+
+export const DRAFT_FIELDS: { name: InvoiceField; label: string }[] = [
+  { name: "supplier", label: "Supplier" },
+  { name: "invoice_number", label: "Invoice number" },
+  { name: "issue_date", label: "Issue date (YYYY-MM-DD)" },
+  { name: "currency", label: "Currency" },
+  { name: "subtotal", label: "Subtotal" },
+  { name: "tax", label: "Tax" },
+  { name: "total", label: "Total" },
+];
+
+export const ISSUE_MESSAGES: Record<IssueCode, string> = {
+  missing: "The model found no value. Enter it from the PDF.",
+  ambiguous: "The model was not sure about this value. Compare it with the PDF.",
+  invalid: "The model's value had a wrong format and was left out. Enter it from the PDF.",
+};
+
+// The warning itself is shown once above the fields; a field only points to it.
+export const FLAGGED_BY_CHECK_MESSAGE = "A check flagged this value. See the warnings.";
+export const OPEN_INVOICE_LABEL = "Open the existing invoice";
+
+export const EXTRACTION_LOADING_MESSAGE = "Loading the draft…";
+export const EXTRACTION_LOAD_ERROR_MESSAGE = "Could not load the draft. Check the API connection.";
+export const EXTRACTION_NOT_FOUND_MESSAGE =
+  "There is no draft for this document. Extract its fields on the documents page.";
+
+// 404: no such document of the user or no draft yet; 422: a malformed id, so no such document.
+export const NOT_FOUND_STATUSES: readonly number[] = [404, 422];

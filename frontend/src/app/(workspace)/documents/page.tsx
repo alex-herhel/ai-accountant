@@ -19,6 +19,7 @@ import {
   EXTRACTING_LABEL,
   FILE_COUNT_LABELS,
   HEADER,
+  REVIEW_LABEL,
   UPLOAD,
   VIEW_INVOICE_LABEL,
 } from "./constants";
@@ -34,11 +35,19 @@ export default function DocumentsPage() {
   const extraction = useStartExtraction(reload);
 
   function renderAction(document: InvoiceDocument) {
-    const { invoiceHref, canExtract } = buildDocumentItem(document);
+    const { invoiceHref, canExtract, reviewHref } = buildDocumentItem(document);
     if (invoiceHref) {
       return (
         <Link href={invoiceHref} variant="accent">
           {VIEW_INVOICE_LABEL}
+        </Link>
+      );
+    }
+
+    if (reviewHref) {
+      return (
+        <Link href={reviewHref} variant="accent">
+          {REVIEW_LABEL}
         </Link>
       );
     }
