@@ -96,6 +96,6 @@ def confirm_draft(document: Document, payload: InvoiceCreate, db: Session) -> In
         raise HTTPException(status.HTTP_409_CONFLICT, ALREADY_CONFIRMED_MESSAGE)
 
     # The same suggestion as on the review page, from the supplier the model read.
-    suggestion = suggest_category(draft.supplier, document.owner_id, db)
+    suggestion = suggest_category(draft, document.owner_id, db)
     invoice = build_confirmed_invoice(document, payload, suggestion)
     return save_confirmed_invoice(invoice, db)

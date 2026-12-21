@@ -7,6 +7,11 @@ COMPLETE_STOP_REASON = "end_turn"
 
 MODEL_ID_MAX_LENGTH = 100
 
+# The model rates its own guess; it may not exceed what an earlier choice of the user gets.
+MODEL_MAX_CONFIDENCE = 0.9
+MIN_CONFIDENCE = 0.0
+CONFIDENCE_PRECISION = 2
+
 MISSING_ISSUE = "missing"
 AMBIGUOUS_ISSUE = "ambiguous"
 INVALID_ISSUE = "invalid"

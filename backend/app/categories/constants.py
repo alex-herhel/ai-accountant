@@ -30,4 +30,5 @@ REVIEW_THRESHOLD = 0.8
 
 HISTORY_SOURCE = "history"
 RULE_SOURCE = "rule"
+MODEL_SOURCE = "model"
 NO_SOURCE = "none"

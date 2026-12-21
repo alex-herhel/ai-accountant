@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.categories.schemas import CategorySuggestion
 from app.checks.schemas import DraftWarning
-from app.invoices.schemas import InvoiceDraft, InvoiceField
+from app.invoices.schemas import ExpenseCategory, InvoiceDraft, InvoiceField
 
 
 class ModelInvoice(BaseModel):
@@ -21,11 +21,16 @@ class ModelInvoice(BaseModel):
     tax: str | None
     total: str | None
     ambiguous_fields: list[InvoiceField]
+    category: ExpenseCategory | None
+    # No range in the schema: the API checks it, see field_validation.
+    category_confidence: float | None
 
 
 class ValidatedDraft(BaseModel):
     draft: InvoiceDraft
     issues: dict[str, str]
+    category: ExpenseCategory | None
+    category_confidence: float | None
 
 
 class ExtractionResponse(InvoiceDraft):
