@@ -9,3 +9,4 @@ INVALID_AMOUNT_MESSAGE = "amount must be a plain decimal number"
 
 DRAFT_REQUIRED_MESSAGE = "Extract the document fields before confirming the invoice"
 ALREADY_CONFIRMED_MESSAGE = "An invoice was already created from this document"
+INVOICE_NOT_FOUND_MESSAGE = "Invoice not found"

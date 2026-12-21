@@ -52,3 +52,22 @@ test("keeps the session when the API is unavailable", async () => {
   expect(getToken()).toBe("synthetic-token");
   expect(router.replace).not.toHaveBeenCalled();
 });
+
+test("reports the status of a failed request", async () => {
+  saveToken("synthetic-token");
+  const notFound = new ApiError(404);
+  vi.mocked(api).mockRejectedValue(notFound);
+
+  const { result } = renderHook(() => useApi("/invoices/missing"));
+  await waitFor(() => expect(result.current.errorStatus).toBe(404));
+});
+
+test("reports no status when the API is not reached", async () => {
+  saveToken("synthetic-token");
+  const offline = new TypeError("Failed to fetch");
+  vi.mocked(api).mockRejectedValue(offline);
+
+  const { result } = renderHook(() => useApi("/invoices"));
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.errorStatus).toBeNull();
+});

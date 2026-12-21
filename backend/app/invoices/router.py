@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, status
 
 from app.auth.dependencies import CurrentUser
@@ -13,6 +15,11 @@ router = APIRouter()
 @router.get("/invoices", response_model=list[InvoiceResponse])
 def list_invoices(user: CurrentUser, db: Database) -> list[Invoice]:
     return service.list_invoices(user.id, db)
+
+
+@router.get("/invoices/{invoice_id}", response_model=InvoiceResponse)
+def get_invoice(invoice_id: UUID, user: CurrentUser, db: Database) -> Invoice:
+    return service.get_invoice(invoice_id, user.id, db)
 
 
 @router.post("/invoices", response_model=InvoiceResponse, status_code=status.HTTP_201_CREATED)
