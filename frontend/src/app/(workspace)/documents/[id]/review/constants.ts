@@ -4,6 +4,7 @@ export const HEADER = {
   description: "Compare the extracted fields with the PDF and correct them.",
 };
 
+export const CHOOSE_CATEGORY_NOTE = "Choose the expense category to confirm the invoice.";
 export const CONFIRM_LABEL = "Confirm invoice";
 export const CONFIRMING_LABEL = "Creating the invoice…";
 export const CONFIRM_NOTE =

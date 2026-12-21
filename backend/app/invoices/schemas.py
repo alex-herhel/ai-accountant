@@ -14,6 +14,7 @@ from app.core.constants import (
     SUPPLIER_MAX_LENGTH,
 )
 from app.invoices.constants import (
+    CATEGORY_REQUIRED_MESSAGE,
     CURRENCY_CODE_PATTERN,
     INVALID_AMOUNT_MESSAGE,
     INVALID_CURRENCY_MESSAGE,
@@ -62,7 +63,7 @@ class InvoiceCreate(BaseModel):
     subtotal: Amount
     tax: Amount
     total: Amount
-    # Optional until the review page sends it; invoices created before categories have none.
+    # Optional when an invoice is entered directly; a confirmed draft requires it.
     category: ExpenseCategory | None = None
 
     @field_validator("currency")
@@ -77,6 +78,16 @@ class InvoiceCreate(BaseModel):
     def amounts_match(self) -> "InvoiceCreate":
         if self.subtotal + self.tax != self.total:
             raise ValueError(TOTAL_MISMATCH_MESSAGE)
+        return self
+
+
+class ReviewedInvoice(InvoiceCreate):
+    """A confirmed draft: the review page always sends the category the user accepted or chose."""
+
+    @model_validator(mode="after")
+    def require_category(self) -> "ReviewedInvoice":
+        if self.category is None:
+            raise ValueError(CATEGORY_REQUIRED_MESSAGE)
         return self
 
 

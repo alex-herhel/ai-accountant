@@ -21,7 +21,7 @@ Next.js, React, TypeScript, Tailwind CSS, and Storybook; Python 3.12+, FastAPI, 
 
 ## Status
 
-Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. The application has an authenticated FastAPI API with PostgreSQL persistence, and a Next.js frontend with sign-in, a dashboard, an invoice list with search, and invoice details. Phase 4 (document processing) is in progress: the API accepts PDF invoices, extracts their fields with Claude into a draft, and creates an invoice only when the user confirms the reviewed fields. The documents page uploads PDFs, lists them with their statuses and starts the extraction; the review page shows the PDF next to the editable draft and its warnings. Confirming the reviewed fields there creates the invoice and opens it.
+Phases 1 (foundation), 2 (backend and database), and 3 (frontend) are complete. The application has an authenticated FastAPI API with PostgreSQL persistence, and a Next.js frontend with sign-in, a dashboard, an invoice list with search, and invoice details. Phase 4 (document processing) is in progress: the API accepts PDF invoices, extracts their fields with Claude into a draft, and creates an invoice only when the user confirms the reviewed fields. The documents page uploads PDFs, lists them with their statuses and starts the extraction; the review page shows the PDF next to the editable draft, its warnings and an expense category suggestion with its confidence. An unsure category must be chosen by the user; confirming the reviewed fields creates the invoice and opens it.
 
 ## Run locally
 

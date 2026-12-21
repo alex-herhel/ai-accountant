@@ -27,6 +27,7 @@ REVIEWED = {
     "subtotal": "1000.00",
     "tax": "190.00",
     "total": "1190.00",
+    "category": "office_supplies",
 }
 
 
@@ -136,6 +137,13 @@ def test_authentication_is_required(anonymous_client):
 )
 def test_invalid_reviewed_fields_create_nothing(client, document_id, session_factory, changes):
     response = confirm(client, document_id, REVIEWED | changes)
+    assert response.status_code == 422
+    assert count_invoices(session_factory) == 0
+
+
+@pytest.mark.parametrize("category", [None, "", "snacks"])
+def test_confirmed_invoice_needs_a_known_category(client, document_id, session_factory, category):
+    response = confirm(client, document_id, REVIEWED | {"category": category})
     assert response.status_code == 422
     assert count_invoices(session_factory) == 0
 

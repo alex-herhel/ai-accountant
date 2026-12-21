@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@ai-accountant/button";
+import { CategoryField } from "@ai-accountant/category-field";
 import { DraftField } from "@ai-accountant/draft-field";
 import { EmptyState } from "@ai-accountant/empty-state";
 import { Link } from "@ai-accountant/link";
@@ -10,23 +11,28 @@ import { useParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { ROUTES } from "@/constants";
 import {
+  buildCategoryHint,
+  buildCategoryNotes,
   buildDraftValues,
   buildFieldNotes,
   buildWarningItems,
 } from "@/features/extraction/build-review";
 import {
+  CATEGORY_LABEL,
+  CATEGORY_OPTIONS,
   DRAFT_FIELDS,
   EXTRACTION_LOAD_ERROR_MESSAGE,
   EXTRACTION_LOADING_MESSAGE,
   EXTRACTION_NOT_FOUND_MESSAGE,
 } from "@/features/extraction/constants";
-import type { DraftValues, InvoiceField } from "@/features/extraction/types";
+import type { DraftValues } from "@/features/extraction/types";
 import { useConfirmDraft } from "@/features/extraction/use-confirm-draft";
 import { useDocumentPdf } from "@/features/extraction/use-document-pdf";
 import { useExtraction } from "@/features/extraction/use-extraction";
 import {
   BACK_LABEL,
   CONFIRM_LABEL,
+  CHOOSE_CATEGORY_NOTE,
   CONFIRM_NOTE,
   CONFIRMING_LABEL,
   HEADER,
@@ -72,7 +78,10 @@ export default function ReviewDraftPage() {
   const warnings = buildWarningItems(extraction);
   const pdfMessage = pdf.failed ? PDF_LOAD_ERROR_MESSAGE : PDF_LOADING_MESSAGE;
 
-  function changeField(field: InvoiceField, value: string) {
+  const suggestion = extraction.category_suggestion;
+  const canConfirm = Boolean(values.category) && !confirmation.confirming;
+
+  function changeField(field: keyof DraftValues, value: string) {
     setEditedValues({ ...values, [field]: value });
   }
 
@@ -107,9 +116,19 @@ export default function ReviewDraftPage() {
             />
           ))}
 
+          <CategoryField
+            label={CATEGORY_LABEL}
+            name="category"
+            options={CATEGORY_OPTIONS}
+            value={values.category}
+            hint={buildCategoryHint(suggestion)}
+            notes={buildCategoryNotes(suggestion)}
+            onChange={(value) => changeField("category", value)}
+          />
+
           <div className={styles.confirm}>
-            <p className={styles.note}>{CONFIRM_NOTE}</p>
-            <Button type="submit" disabled={confirmation.confirming}>
+            <p className={styles.note}>{values.category ? CONFIRM_NOTE : CHOOSE_CATEGORY_NOTE}</p>
+            <Button type="submit" disabled={!canConfirm}>
               {confirmation.confirming ? CONFIRMING_LABEL : CONFIRM_LABEL}
             </Button>
             {confirmation.error && (

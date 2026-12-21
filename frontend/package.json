@@ -10,6 +10,7 @@
   "dependencies": {
     "@ai-accountant/app-shell": "*",
     "@ai-accountant/button": "*",
+    "@ai-accountant/category-field": "*",
     "@ai-accountant/document-table": "*",
     "@ai-accountant/draft-field": "*",
     "@ai-accountant/empty-state": "*",

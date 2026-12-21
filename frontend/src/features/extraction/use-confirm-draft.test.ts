@@ -21,6 +21,7 @@ const VALUES: DraftValues = {
   subtotal: "1000.00",
   tax: "190.00",
   total: "1190.00",
+  category: "office_supplies",
 };
 
 beforeEach(() => {
