@@ -39,6 +39,8 @@
   --color-status: #31764d;
   --color-status-light: #edf5ef;
   --color-error: #a33;
+  --color-warning: #8a5300;
+  --color-warning-light: #fdf5e6;
 
   --radius-control: 7px;
   --radius-card: 11px;
