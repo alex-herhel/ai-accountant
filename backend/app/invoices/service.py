@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.categories.schemas import CategorySuggestion
+from app.categories.service import suggest_category
 from app.documents.models import Document
 from app.extraction.models import Extraction
 from app.invoices.constants import (
@@ -42,10 +44,9 @@ def create_invoice(payload: InvoiceCreate, owner_id: UUID, db: Session) -> Invoi
     return invoice
 
 
-def has_extraction(document_id: UUID, db: Session) -> bool:
-    query = select(Extraction.id).where(Extraction.document_id == document_id)
-    extraction_id = db.scalar(query)
-    return extraction_id is not None
+def find_draft(document_id: UUID, db: Session) -> Extraction | None:
+    query = select(Extraction).where(Extraction.document_id == document_id)
+    return db.scalar(query)
 
 
 def has_invoice(document_id: UUID, db: Session) -> bool:
@@ -67,18 +68,34 @@ def save_confirmed_invoice(invoice: Invoice, db: Session) -> Invoice:
     return invoice
 
 
+def build_confirmed_invoice(
+    document: Document, payload: InvoiceCreate, suggestion: CategorySuggestion
+) -> Invoice:
+    fields = payload.model_dump()
+    return Invoice(
+        owner_id=document.owner_id,
+        document_id=document.id,
+        **fields,
+        suggested_category=suggestion.category,
+        category_confidence=suggestion.confidence,
+        category_source=suggestion.source,
+    )
+
+
 def confirm_draft(document: Document, payload: InvoiceCreate, db: Session) -> Invoice:
     """Creates the invoice from the fields the user reviewed.
 
     The extraction is left unchanged, so what the model proposed stays next to what the user
     confirmed. Warnings about duplicates or dates do not block: the user has seen them.
     """
-    if not has_extraction(document.id, db):
+    draft = find_draft(document.id, db)
+    if draft is None:
         raise HTTPException(status.HTTP_409_CONFLICT, DRAFT_REQUIRED_MESSAGE)
 
     if has_invoice(document.id, db):
         raise HTTPException(status.HTTP_409_CONFLICT, ALREADY_CONFIRMED_MESSAGE)
 
-    fields = payload.model_dump()
-    invoice = Invoice(owner_id=document.owner_id, document_id=document.id, **fields)
+    # The same suggestion as on the review page, from the supplier the model read.
+    suggestion = suggest_category(draft.supplier, document.owner_id, db)
+    invoice = build_confirmed_invoice(document, payload, suggestion)
     return save_confirmed_invoice(invoice, db)
