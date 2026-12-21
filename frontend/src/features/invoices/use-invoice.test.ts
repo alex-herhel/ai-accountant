@@ -7,7 +7,7 @@ vi.mock("@/lib/api/use-api", () => ({ useApi: vi.fn() }));
 
 function mockResponse(errorStatus: number | null) {
   const failed = errorStatus !== null;
-  vi.mocked(useApi).mockReturnValue({ data: null, failed, errorStatus });
+  vi.mocked(useApi).mockReturnValue({ data: null, failed, errorStatus, reload: vi.fn() });
 }
 
 beforeEach(() => {

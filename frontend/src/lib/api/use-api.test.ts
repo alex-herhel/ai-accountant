@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { api, ApiError } from "./client";
 import { getToken, saveToken } from "./session";
@@ -70,4 +70,16 @@ test("reports no status when the API is not reached", async () => {
   const { result } = renderHook(() => useApi("/invoices"));
   await waitFor(() => expect(result.current.failed).toBe(true));
   expect(result.current.errorStatus).toBeNull();
+});
+
+test("requests the data again on reload", async () => {
+  saveToken("synthetic-token");
+  vi.mocked(api).mockResolvedValueOnce(["first"]).mockResolvedValueOnce(["first", "second"]);
+
+  const { result } = renderHook(() => useApi("/documents"));
+  await waitFor(() => expect(result.current.data).toEqual(["first"]));
+
+  act(() => result.current.reload());
+  await waitFor(() => expect(result.current.data).toEqual(["first", "second"]));
+  expect(api).toHaveBeenCalledTimes(2);
 });

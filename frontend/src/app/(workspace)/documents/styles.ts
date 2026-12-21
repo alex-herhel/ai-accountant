@@ -1,3 +1,3 @@
 export const styles = {
-  content: "mt-6.5",
+  upload: "mt-6.5 mb-6",
 };

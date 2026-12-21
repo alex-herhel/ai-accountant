@@ -15,7 +15,10 @@ export function isUnauthorized(error: unknown) {
 // Next.js proxies /api/* to the backend; see next.config.ts.
 export async function api<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
-  headers.set("Content-Type", "application/json");
+  // A file upload names its own type; everything else is JSON.
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
