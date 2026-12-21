@@ -1,4 +1,4 @@
-import type { InvoiceField, IssueCode } from "./types";
+import type { CategorySource, ExpenseCategory, InvoiceField, IssueCode } from "./types";
 
 export const DRAFT_FIELDS: { name: InvoiceField; label: string }[] = [
   { name: "supplier", label: "Supplier" },
@@ -9,6 +9,30 @@ export const DRAFT_FIELDS: { name: InvoiceField; label: string }[] = [
   { name: "tax", label: "Tax" },
   { name: "total", label: "Total" },
 ];
+
+export const CATEGORY_LABEL = "Expense category";
+
+export const CATEGORY_OPTIONS: { value: ExpenseCategory; label: string }[] = [
+  { value: "software", label: "Software" },
+  { value: "cloud_hosting", label: "Cloud & hosting" },
+  { value: "office_supplies", label: "Office supplies" },
+  { value: "travel", label: "Travel" },
+  { value: "shipping", label: "Shipping" },
+  { value: "professional_services", label: "Professional services" },
+  { value: "marketing", label: "Marketing" },
+  { value: "utilities", label: "Utilities" },
+  { value: "other", label: "Other" },
+];
+
+export const CATEGORY_SOURCE_TEXTS: Record<CategorySource, string> = {
+  history: "Suggested from your earlier invoices of this supplier",
+  rule: "Suggested by a keyword in the supplier name",
+  model: "Suggested by the AI model",
+  none: "No suggestion for this supplier",
+};
+
+export const CATEGORY_REVIEW_MESSAGE = "The suggestion is unsure. Choose the category yourself.";
+export const PERCENT = 100;
 
 export const ISSUE_MESSAGES: Record<IssueCode, string> = {
   missing: "The model found no value. Enter it from the PDF.",
@@ -33,5 +57,5 @@ export const CONFIRM_FAILED_MESSAGE = "Could not create the invoice. Check the A
 // 409: the document has no draft or already gave an invoice; 422: a value the API does not accept.
 export const CONFIRM_ERROR_MESSAGES: Record<number, string> = {
   409: "This document already has an invoice, or its fields were not extracted.",
-  422: "Check the fields: all are required, the date is YYYY-MM-DD, the currency has three letters, amounts are plain numbers, and the total equals subtotal plus tax.",
+  422: "Check the fields: all are required, including the category, the date is YYYY-MM-DD, the currency has three letters, amounts are plain numbers, and the total equals subtotal plus tax.",
 };

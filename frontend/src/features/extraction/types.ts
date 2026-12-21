@@ -1,6 +1,27 @@
 export type InvoiceField =
   "supplier" | "invoice_number" | "issue_date" | "currency" | "subtotal" | "tax" | "total";
 
+export type ExpenseCategory =
+  | "software"
+  | "cloud_hosting"
+  | "office_supplies"
+  | "travel"
+  | "shipping"
+  | "professional_services"
+  | "marketing"
+  | "utilities"
+  | "other";
+
+export type CategorySource = "history" | "rule" | "model" | "none";
+
+/** A proposed category; below the API's threshold `needs_review` asks the user to choose. */
+export type CategorySuggestion = {
+  category: ExpenseCategory;
+  confidence: number;
+  source: CategorySource;
+  needs_review: boolean;
+};
+
 export type IssueCode = "missing" | "ambiguous" | "invalid";
 
 /** A reason to look closer, found by a deterministic check. */
@@ -16,8 +37,10 @@ export type Extraction = Record<InvoiceField, string | null> & {
   document_id: string;
   issues: Partial<Record<InvoiceField, IssueCode>>;
   warnings: DraftWarning[];
+  category_suggestion: CategorySuggestion;
   model: string;
   created_at: string;
 };
 
-export type DraftValues = Record<InvoiceField, string>;
+/** What the review form sends: the invoice fields and the category, empty until chosen. */
+export type DraftValues = Record<InvoiceField | "category", string>;

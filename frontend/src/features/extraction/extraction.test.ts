@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { buildDraftValues, buildFieldNotes, buildWarningItems } from "./build-review";
+import {
+  buildCategoryHint,
+  buildCategoryNotes,
+  buildDraftValues,
+  buildFieldNotes,
+  buildWarningItems,
+} from "./build-review";
 import type { Extraction } from "./types";
 
 const EXTRACTION: Extraction = {
@@ -20,6 +26,12 @@ const EXTRACTION: Extraction = {
       invoice_ids: ["7"],
     },
   ],
+  category_suggestion: {
+    category: "shipping",
+    confidence: 0.85,
+    source: "rule",
+    needs_review: false,
+  },
   model: "synthetic-model",
   created_at: "2026-12-21T12:00:00Z",
 };
@@ -57,4 +69,34 @@ test("links a warning to the invoices behind it", () => {
     message: "An invoice with number S-100 from this supplier already exists.",
     links: [{ label: "Open the existing invoice", href: "/invoices/7" }],
   });
+});
+
+test("starts with a confident suggested category", () => {
+  const values = buildDraftValues(EXTRACTION);
+  expect(values.category).toBe("shipping");
+});
+
+test("starts without a category when the suggestion is unsure", () => {
+  const unsure = { ...EXTRACTION.category_suggestion, needs_review: true };
+
+  const values = buildDraftValues({ ...EXTRACTION, category_suggestion: unsure });
+  expect(values.category).toBe("");
+  expect(buildCategoryNotes(unsure)).toEqual([
+    "The suggestion is unsure. Choose the category yourself.",
+  ]);
+});
+
+test("describes where the suggestion came from", () => {
+  const hint = buildCategoryHint(EXTRACTION.category_suggestion);
+  expect(hint).toBe("Suggested by a keyword in the supplier name: Shipping · 85%");
+});
+
+test("says when there is no suggestion", () => {
+  const none = {
+    category: "other" as const,
+    confidence: 0,
+    source: "none" as const,
+    needs_review: true,
+  };
+  expect(buildCategoryHint(none)).toBe("No suggestion for this supplier");
 });

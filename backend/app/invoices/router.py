@@ -7,7 +7,7 @@ from app.core.database import Database
 from app.documents.dependencies import OwnDocument
 from app.invoices import service
 from app.invoices.models import Invoice
-from app.invoices.schemas import InvoiceCreate, InvoiceResponse
+from app.invoices.schemas import InvoiceCreate, InvoiceResponse, ReviewedInvoice
 
 router = APIRouter()
 
@@ -32,6 +32,6 @@ def create_invoice(payload: InvoiceCreate, user: CurrentUser, db: Database) -> I
     response_model=InvoiceResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def confirm_draft(payload: InvoiceCreate, document: OwnDocument, db: Database) -> Invoice:
+def confirm_draft(payload: ReviewedInvoice, document: OwnDocument, db: Database) -> Invoice:
     """Creates the invoice from the reviewed draft of the document; a document gives one invoice."""
     return service.confirm_draft(document, payload, db)
