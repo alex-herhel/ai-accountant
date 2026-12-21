@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.documents.models import Document
 from app.extraction.models import Extraction
-from app.invoices.constants import ALREADY_CONFIRMED_MESSAGE, DRAFT_REQUIRED_MESSAGE
+from app.invoices.constants import (
+    ALREADY_CONFIRMED_MESSAGE,
+    DRAFT_REQUIRED_MESSAGE,
+    INVOICE_NOT_FOUND_MESSAGE,
+)
 from app.invoices.models import Invoice
 from app.invoices.schemas import InvoiceCreate
 
@@ -17,6 +21,16 @@ def list_invoices(owner_id: UUID, db: Session) -> list[Invoice]:
     query = select(Invoice).where(Invoice.owner_id == owner_id).order_by(newest_first)
     invoices = db.scalars(query)
     return list(invoices)
+
+
+def get_invoice(invoice_id: UUID, owner_id: UUID, db: Session) -> Invoice:
+    query = select(Invoice).where(Invoice.id == invoice_id, Invoice.owner_id == owner_id)
+    invoice = db.scalar(query)
+    # A foreign invoice gets the same answer as a missing one, so its existence stays hidden.
+    if invoice is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, INVOICE_NOT_FOUND_MESSAGE)
+
+    return invoice
 
 
 def create_invoice(payload: InvoiceCreate, owner_id: UUID, db: Session) -> Invoice:

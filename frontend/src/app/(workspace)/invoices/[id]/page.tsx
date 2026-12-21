@@ -6,7 +6,7 @@ import { Link } from "@ai-accountant/link";
 import { useParams } from "next/navigation";
 import { ROUTES } from "@/constants";
 import { buildInvoiceDetails } from "@/features/invoices/build-invoice-details";
-import { useInvoices } from "@/features/invoices/use-invoices";
+import { useInvoice } from "@/features/invoices/use-invoice";
 import {
   BACK_LABEL,
   INVOICE_LOAD_ERROR_MESSAGE,
@@ -17,14 +17,12 @@ import {
 export default function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
 
-  // The API has no single-invoice endpoint, so the invoice is picked from the list.
-  const { invoices, failed } = useInvoices();
-  const invoice = invoices?.find((item) => item.id === id);
+  const { invoice, failed, notFound } = useInvoice(id);
   const details = invoice && buildInvoiceDetails(invoice);
 
   function getStatusMessage() {
+    if (notFound) return INVOICE_NOT_FOUND_MESSAGE;
     if (failed) return INVOICE_LOAD_ERROR_MESSAGE;
-    if (invoices) return INVOICE_NOT_FOUND_MESSAGE;
     return INVOICE_LOADING_MESSAGE;
   }
 
