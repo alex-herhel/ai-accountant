@@ -28,6 +28,15 @@ def test_seed_is_repeatable(session_factory):
     assert count(Invoice, session_factory) == len(DEMO_INVOICES)
 
 
+def test_demo_invoices_have_categories(session_factory):
+    seed_demo_user.main()
+
+    query = select(Invoice.category)
+    with session_factory() as db:
+        categories = db.scalars(query).all()
+    assert None not in categories
+
+
 def test_seed_keeps_existing_invoices(session_factory, owner):
     fields = DEMO_INVOICES[0].model_dump()
     invoice = Invoice(owner_id=owner.id, **fields)

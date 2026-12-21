@@ -20,6 +20,7 @@ DEMO_INVOICES = (
         subtotal=Decimal("240.00"),
         tax=Decimal("19.20"),
         total=Decimal("259.20"),
+        category="office_supplies",
     ),
     InvoiceCreate(
         supplier="Cloudline Hosting (Demo)",
@@ -29,6 +30,7 @@ DEMO_INVOICES = (
         subtotal=Decimal("89.99"),
         tax=Decimal("0.00"),
         total=Decimal("89.99"),
+        category="cloud_hosting",
     ),
     InvoiceCreate(
         supplier="Berliner Druckhaus (Demo)",
@@ -38,6 +40,7 @@ DEMO_INVOICES = (
         subtotal=Decimal("500.00"),
         tax=Decimal("95.00"),
         total=Decimal("595.00"),
+        category="marketing",
     ),
     InvoiceCreate(
         supplier="Harbor Logistics (Demo)",
@@ -47,6 +50,7 @@ DEMO_INVOICES = (
         subtotal=Decimal("1320.50"),
         tax=Decimal("105.64"),
         total=Decimal("1426.14"),
+        category="shipping",
     ),
     InvoiceCreate(
         supplier="Atelier Lumen Design (Demo)",
@@ -56,6 +60,7 @@ DEMO_INVOICES = (
         subtotal=Decimal("780.00"),
         tax=Decimal("156.00"),
         total=Decimal("936.00"),
+        category="professional_services",
     ),
     InvoiceCreate(
         supplier="Cloudline Hosting (Demo)",
@@ -65,5 +70,6 @@ DEMO_INVOICES = (
         subtotal=Decimal("89.99"),
         tax=Decimal("0.00"),
         total=Decimal("89.99"),
+        category="cloud_hosting",
     ),
 )
