@@ -27,3 +27,11 @@ export const EXTRACTION_NOT_FOUND_MESSAGE =
 
 // 404: no such document of the user or no draft yet; 422: a malformed id, so no such document.
 export const NOT_FOUND_STATUSES: readonly number[] = [404, 422];
+
+export const CONFIRM_FAILED_MESSAGE = "Could not create the invoice. Check the API connection.";
+
+// 409: the document has no draft or already gave an invoice; 422: a value the API does not accept.
+export const CONFIRM_ERROR_MESSAGES: Record<number, string> = {
+  409: "This document already has an invoice, or its fields were not extracted.",
+  422: "Check the fields: all are required, the date is YYYY-MM-DD, the currency has three letters, amounts are plain numbers, and the total equals subtotal plus tax.",
+};

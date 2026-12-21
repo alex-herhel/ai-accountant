@@ -15,6 +15,10 @@ export const API_ENDPOINTS = {
     const encodedId = encodeURIComponent(documentId);
     return `/documents/${encodedId}/extraction`;
   },
+  confirmDraft: (documentId: string) => {
+    const encodedId = encodeURIComponent(documentId);
+    return `/documents/${encodedId}/invoice`;
+  },
   documentContent: (documentId: string) => {
     const encodedId = encodeURIComponent(documentId);
     return `/documents/${encodedId}/content`;
